@@ -3,6 +3,10 @@ target/
 **/target/
 .turbo/
 Cargo.lock
+# Committed so the ed25519-dalek 2.x pin survives fresh checkouts;
+# soroban-env-host 22.x declares `ed25519-dalek >= 2.0.0`, which admits the
+# API-incompatible 3.x line and breaks `--features testutils` builds.
+!contracts/governance/Cargo.lock
 **/*.rs.bk
 *.pdb
 

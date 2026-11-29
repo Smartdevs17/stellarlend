@@ -19,16 +19,20 @@ mod tests {
     #[test]
     fn test_configurable_quorum() {
         let env = Env::default();
+        let contract_id = env.register(crate::GovernanceContract, ());
 
-        // Test default quorum
-        assert_eq!(get_quorum_config(&env), 1000);
+        // Instance storage is only reachable from inside a contract context.
+        env.as_contract(&contract_id, || {
+            // Test default quorum
+            assert_eq!(get_quorum_config(&env), 1000);
 
-        // Set custom quorum
-        set_quorum_config(&env, 2000);
-        assert_eq!(get_quorum_config(&env), 2000);
+            // Set custom quorum
+            set_quorum_config(&env, 2000);
+            assert_eq!(get_quorum_config(&env), 2000);
 
-        // Verify quorum with configured threshold
-        assert!(verify_quorum(&env, 2500));
-        assert!(!verify_quorum(&env, 1500));
+            // Verify quorum with configured threshold
+            assert!(verify_quorum(&env, 2500));
+            assert!(!verify_quorum(&env, 1500));
+        });
     }
 }

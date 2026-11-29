@@ -1,4 +1,4 @@
-use soroban_sdk::{Env, Address, Map, symbol};
+use soroban_sdk::{symbol_short, Address, Env, Map};
 
 pub const DELEGATION_KEY: &str = "DELEGATION";
 
@@ -16,11 +16,11 @@ pub fn delegate_voting_power(env: &Env, delegator: Address, delegate: Address) {
     let mut delegations: Map<Address, Address> = env
         .storage()
         .persistent()
-        .get(&symbol!("DELEGATIONS"))
+        .get(&symbol_short!("DELEGATES"))
         .unwrap_or_else(|| Map::new(env));
 
     delegations.set(delegator.clone(), delegate.clone());
-    env.storage().persistent().set(&symbol!("DELEGATIONS"), &delegations);
+    env.storage().persistent().set(&symbol_short!("DELEGATES"), &delegations);
 }
 
 /// Revoke delegation for a delegator, restoring their voting power
@@ -30,11 +30,11 @@ pub fn revoke_delegation(env: &Env, delegator: Address) {
     let mut delegations: Map<Address, Address> = env
         .storage()
         .persistent()
-        .get(&symbol!("DELEGATIONS"))
+        .get(&symbol_short!("DELEGATES"))
         .unwrap_or_else(|| Map::new(env));
 
     delegations.remove(delegator);
-    env.storage().persistent().set(&symbol!("DELEGATIONS"), &delegations);
+    env.storage().persistent().set(&symbol_short!("DELEGATES"), &delegations);
 }
 
 /// Get the delegate of a delegator, if any
@@ -42,10 +42,10 @@ pub fn get_delegate(env: &Env, delegator: Address) -> Option<Address> {
     let delegations: Map<Address, Address> = env
         .storage()
         .persistent()
-        .get(&symbol!("DELEGATIONS"))
+        .get(&symbol_short!("DELEGATES"))
         .unwrap_or_else(|| Map::new(env));
 
-    delegations.get(delegator).ok()
+    delegations.get(delegator)
 }
 
 /// Check if an address has delegated their voting power

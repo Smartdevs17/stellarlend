@@ -69,6 +69,31 @@ Once submitted, proposals enter a voting phase:
 - **Quorum Required**: 40-50% (depends on proposal type)
 - **Approval**: > 50% Yes votes
 
+## Timelock Enforcement
+
+Admin actions no longer take effect instantly. `src/timelock.rs` makes the
+configured delay binding:
+
+- `queue_action(caller, action, payload_hash)` commits an action together
+  with a hash of its payload and returns an id.
+- `execute_action(caller, id, payload_hash)` succeeds only after the
+  configured delay (1 hour – 30 days, enforced on `initialize` and
+  `set_timelock_delay`) has elapsed, and only with the originally committed
+  payload hash — a queued action cannot be swapped for a different payload.
+- Actions expire 14 days after their ETA; `cancel_action` withdraws one
+  earlier.
+- `enable_emergency_mode` allows pre-ETA execution but **auto-expires after
+  24 hours**, and every bypassed execution emits a dedicated
+  `("timelock", "em_exec")` event.
+
+All lifecycle transitions (`schedule`, `execute`, `cancel`, `em_on`,
+`em_off`, `em_exec`) publish contract events under the `timelock` topic for
+off-chain monitoring.
+
+```bash
+cargo test --manifest-path contracts/governance/Cargo.toml
+```
+
 ## Documentation
 
 For detailed governance rules, see [GOVERNANCE.md](../GOVERNANCE.md)

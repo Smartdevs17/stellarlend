@@ -31,3 +31,31 @@ has one typed configuration object instead of per-asset globals.
 ```bash
 cargo test --manifest-path contracts/params/Cargo.toml
 ```
+
+## Timelocked updates
+
+`src/update.rs` adds commit → delay → apply semantics on top of the registry,
+closing the gap where a privileged caller could move risk parameters
+instantly:
+
+- `UpdateQueue::schedule` dry-runs the payload against the current registry,
+  so invalid or hostile updates are rejected at commit time, and enforces a
+  delay between 1 hour and 30 days.
+- `UpdateQueue::execute` applies the change only inside its execution window
+  (`eta ..= eta + 14 days`) and re-validates against the registry as it is
+  *now* — if the registry drifted, nothing is mutated and the stale entry is
+  discarded.
+- Updates left unexecuted past the window expire (`purge_expired`); at most
+  one update per asset is pending at a time, and `cancel` withdraws it.
+
+```rust
+use stellarlend_params::{AssetParametersUpdate, UpdateQueue, MIN_UPDATE_DELAY_SECS};
+
+let mut queue = UpdateQueue::new();
+let pending = queue.schedule(
+    &registry, 1, AssetParametersUpdate::collateral_factor(7_000),
+    now, MIN_UPDATE_DELAY_SECS,
+)?;
+// ... after `pending.eta` has passed:
+queue.execute(&mut registry, 1, later)?;
+```

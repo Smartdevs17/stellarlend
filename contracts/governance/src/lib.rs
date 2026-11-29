@@ -4,15 +4,17 @@
 
 pub mod quorum;
 pub mod delegation;
+pub mod timelock;
 
 #[cfg(test)]
 mod test;
 
-use soroban_sdk::{contract, contractimpl, symbol, Address, Env, Symbol};
+use soroban_sdk::{contract, contractimpl, symbol_short, Address, BytesN, Env, Symbol};
 
-pub const GOVERNANCE_ADMIN: Symbol = symbol!("ADMIN");
-pub const TIMELOCK_DELAY_CONFIG: Symbol = symbol!("TIMELOCK_DELAY");
-pub const EMERGENCY_ENABLED: Symbol = symbol!("EMERGENCY_ENABLED");
+use timelock::QueuedAction;
+
+pub const GOVERNANCE_ADMIN: Symbol = symbol_short!("ADMIN");
+pub const TIMELOCK_DELAY_CONFIG: Symbol = symbol_short!("TL_DELAY");
 
 #[contract]
 pub struct GovernanceContract;
@@ -24,17 +26,19 @@ impl GovernanceContract {
         if env.storage().instance().has(&GOVERNANCE_ADMIN) {
             panic!("Already initialized");
         }
+        if !timelock::validate_delay(timelock_delay) {
+            panic!("Invalid timelock delay");
+        }
         env.storage().instance().set(&GOVERNANCE_ADMIN, &admin);
         env.storage().instance().set(&TIMELOCK_DELAY_CONFIG, &timelock_delay);
-        env.storage().instance().set(&EMERGENCY_ENABLED, &false);
     }
 
-    /// Set the timelock delay for proposal execution (#1453)
+    /// Set the timelock delay for proposal execution (#1453).
+    /// Must stay inside the `[1 h, 30 d]` window enforced by `timelock`.
     pub fn set_timelock_delay(env: Env, caller: Address, delay: u64) {
-        caller.require_auth();
-        let admin: Address = env.storage().instance().get(&GOVERNANCE_ADMIN).unwrap();
-        if caller != admin {
-            panic!("Not authorized");
+        Self::require_admin(&env, &caller);
+        if !timelock::validate_delay(delay) {
+            panic!("Invalid timelock delay");
         }
         env.storage().instance().set(&TIMELOCK_DELAY_CONFIG, &delay);
     }
@@ -47,42 +51,57 @@ impl GovernanceContract {
             .unwrap_or(86400) // Default 1 day in seconds
     }
 
-    /// Enable emergency governance fast-path for critical situations (#1455)
-    /// This allows bypassing the normal voting and timelock procedures
+    /// Queue a governance action behind the timelock. `payload_hash` commits
+    /// the action's arguments; execution must present the same hash.
+    pub fn queue_action(
+        env: Env,
+        caller: Address,
+        action: Symbol,
+        payload_hash: BytesN<32>,
+    ) -> u64 {
+        Self::require_admin(&env, &caller);
+        timelock::schedule(&env, caller, action, payload_hash)
+    }
+
+    /// Execute a queued action once its timelock has elapsed (or, inside the
+    /// emergency window, before — see `timelock::execute`).
+    pub fn execute_action(env: Env, caller: Address, id: u64, payload_hash: BytesN<32>) {
+        Self::require_admin(&env, &caller);
+        timelock::execute(&env, caller, id, payload_hash);
+    }
+
+    /// Cancel a pending action before it executes.
+    pub fn cancel_action(env: Env, caller: Address, id: u64) {
+        Self::require_admin(&env, &caller);
+        timelock::cancel(&env, caller, id);
+    }
+
+    /// Look up a queued action.
+    pub fn get_action(env: Env, id: u64) -> Option<QueuedAction> {
+        timelock::get_action(&env, id)
+    }
+
+    /// Enable emergency governance fast-path for critical situations (#1455).
+    /// The bypass auto-expires after `timelock::EMERGENCY_WINDOW_SECS`.
     pub fn enable_emergency_mode(env: Env, caller: Address) {
-        caller.require_auth();
-        let admin: Address = env.storage().instance().get(&GOVERNANCE_ADMIN).unwrap();
-        if caller != admin {
-            panic!("Not authorized");
-        }
-        env.storage().instance().set(&EMERGENCY_ENABLED, &true);
+        Self::require_admin(&env, &caller);
+        timelock::enable_emergency(&env, caller);
     }
 
     /// Disable emergency governance fast-path
     pub fn disable_emergency_mode(env: Env, caller: Address) {
-        caller.require_auth();
-        let admin: Address = env.storage().instance().get(&GOVERNANCE_ADMIN).unwrap();
-        if caller != admin {
-            panic!("Not authorized");
-        }
-        env.storage().instance().set(&EMERGENCY_ENABLED, &false);
+        Self::require_admin(&env, &caller);
+        timelock::disable_emergency(&env, caller);
     }
 
     /// Check if emergency mode is active
     pub fn is_emergency_mode(env: Env) -> bool {
-        env.storage()
-            .instance()
-            .get(&EMERGENCY_ENABLED)
-            .unwrap_or(false)
+        timelock::is_emergency_active(&env)
     }
 
     /// Set quorum configuration (#1454)
     pub fn set_quorum(env: Env, caller: Address, threshold: i128) {
-        caller.require_auth();
-        let admin: Address = env.storage().instance().get(&GOVERNANCE_ADMIN).unwrap();
-        if caller != admin {
-            panic!("Not authorized");
-        }
+        Self::require_admin(&env, &caller);
         if threshold <= 0 {
             panic!("Invalid quorum threshold");
         }
@@ -107,5 +126,17 @@ impl GovernanceContract {
     /// Get the delegate of an address
     pub fn get_delegate(env: Env, delegator: Address) -> Option<Address> {
         delegation::get_delegate(&env, delegator)
+    }
+
+    fn require_admin(env: &Env, caller: &Address) {
+        caller.require_auth();
+        let admin: Address = env
+            .storage()
+            .instance()
+            .get(&GOVERNANCE_ADMIN)
+            .unwrap_or_else(|| panic!("Not initialized"));
+        if *caller != admin {
+            panic!("Not authorized");
+        }
     }
 }
