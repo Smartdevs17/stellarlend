@@ -52,6 +52,15 @@ describe('TamperEvidentChain', () => {
     assert.deepEqual(chain.verify(), { valid: true, checkedEntries: 2 });
   });
 
+  it('does not accept a caller-forged checkpoint as a new trust anchor', () => {
+    const chain = new TamperEvidentChain({ maxEntries: 1, now: fixedTime });
+    chain.append({ n: 1 });
+    chain.append({ n: 2 });
+    const snapshot = chain.snapshot();
+    snapshot.checkpoint.hash = 'f'.repeat(64);
+    assert.equal(chain.verify(snapshot).reason, 'checkpoint');
+  });
+
   it('rejects invalid limits and non-JSON data', () => {
     assert.throws(() => new TamperEvidentChain({ maxEntries: 0 }), /maxEntries/);
     const chain = new TamperEvidentChain({ now: fixedTime });
