@@ -126,7 +126,10 @@ export class TamperEvidentChain<T> {
 
   verify(snapshot: TamperChainSnapshot<T> = this.snapshot()): TamperChainVerification {
     const checkpoint = snapshot.checkpoint;
-    if (!Number.isSafeInteger(checkpoint.sequence) || checkpoint.sequence < 0 ||
+    // The checkpoint is the trust anchor for retained entries. Do not accept a
+    // caller-supplied replacement anchor, which could otherwise bless a forged tail.
+    if (checkpoint.sequence !== this.checkpoint.sequence || checkpoint.hash !== this.checkpoint.hash ||
+        !Number.isSafeInteger(checkpoint.sequence) || checkpoint.sequence < 0 ||
         !/^[a-f0-9]{64}$/.test(checkpoint.hash)) {
       return { valid: false, checkedEntries: 0, reason: 'checkpoint' };
     }
