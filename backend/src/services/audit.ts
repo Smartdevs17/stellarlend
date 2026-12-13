@@ -23,7 +23,6 @@ export interface PoolAdminAction {
 }
 
 export interface PoolAdminAuditEntry extends PoolAdminAction {
-  recordedAt: string;
 }
 
 export interface AuditLogger {
@@ -78,7 +77,6 @@ export class PoolAdminAuditService {
       ...(action.transactionHash !== undefined ? { transactionHash: action.transactionHash } : {}),
       ...(action.requestId !== undefined ? { requestId: action.requestId } : {}),
       ...(action.details !== undefined ? { details: action.details } : {}),
-      recordedAt: new Date().toISOString(),
     };
     if (normalized.status !== 'success' && normalized.status !== 'failure') {
       throw new TypeError('status must be success or failure');
