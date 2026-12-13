@@ -1,3 +1,9 @@
+# Pool admin audit trail (issue #1778)
+
+See [ADMIN_AUDIT.md](./ADMIN_AUDIT.md) for recording privileged pool actions, verifying the hash chain, retention behavior, observability hooks, and production deployment limits.
+
+---
+
 # Grace-period alerts (issue #1758)
 
 `gracePeriodAlerts.ts` turns position health-factor readings into a small,
