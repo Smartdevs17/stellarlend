@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "defaults": {
+    "maxStalenessSeconds": 300,
+    "maxFutureSkewSeconds": 30
+  },
+  "sources": ["reflector", "band"],
+  "feeds": [
+    {
+      "asset": "XLM",
+      "decimals": 7,
+      "primary": "reflector",
+      "fallback": "band",
+      "heartbeatSeconds": 60,
+      "maxDeviationBps": 500,
+      "flashLoanEnabled": true
+    },
+    {
+      "asset": "USDC",
+      "decimals": 7,
+      "primary": "reflector",
+      "fallback": "band",
+      "heartbeatSeconds": 60,
+      "maxStalenessSeconds": 600,
+      "maxDeviationBps": 100,
+      "flashLoanEnabled": true
+    },
+    {
+      "asset": "EURC",
+      "decimals": 7,
+      "primary": "reflector",
+      "heartbeatSeconds": 120,
+      "maxDeviationBps": 200,
+      "flashLoanEnabled": false
+    }
+  ]
+}
