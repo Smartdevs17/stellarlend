@@ -1,0 +1,73 @@
+{
+  "pool": "xlm-usdc-devnet",
+  "timestamp": 1700000000,
+  "maxPriceAgeSeconds": 300,
+  "assets": [
+    {
+      "asset": "XLM",
+      "decimals": 7,
+      "totalSupplied": "1000000000000",
+      "totalBorrowed": "500000000000",
+      "cash": "501000000000",
+      "reserves": "1000000000",
+      "supplyIndex": "1010000000000000000000000000",
+      "borrowIndex": "1030000000000000000000000000",
+      "utilizationBps": 5000,
+      "collateralFactorBps": 7500,
+      "liquidationThresholdBps": 8300,
+      "price": {
+        "value": "1200000",
+        "decimals": 7,
+        "timestamp": 1699999970
+      }
+    },
+    {
+      "asset": "USDC",
+      "decimals": 7,
+      "totalSupplied": "300000000000",
+      "totalBorrowed": "50000000000",
+      "cash": "250200000000",
+      "reserves": "200000000",
+      "supplyIndex": "1005000000000000000000000000",
+      "borrowIndex": "1020000000000000000000000000",
+      "utilizationBps": 1666,
+      "collateralFactorBps": 8500,
+      "liquidationThresholdBps": 9000,
+      "price": {
+        "value": "10000000",
+        "decimals": 7,
+        "timestamp": 1699999955
+      }
+    }
+  ],
+  "positions": [
+    {
+      "id": "1",
+      "owner": "GDEVOWNERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1",
+      "supplied": {
+        "XLM": "1000000000000"
+      },
+      "borrowed": {
+        "USDC": "50000000000"
+      }
+    },
+    {
+      "id": "2",
+      "owner": "GDEVOWNERBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB2",
+      "supplied": {
+        "USDC": "200000000000"
+      },
+      "borrowed": {
+        "XLM": "500000000000"
+      }
+    },
+    {
+      "id": "3",
+      "owner": "GDEVOWNERCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC3",
+      "supplied": {
+        "USDC": "100000000000"
+      },
+      "borrowed": {}
+    }
+  ]
+}

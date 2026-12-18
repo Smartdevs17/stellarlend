@@ -1,0 +1,84 @@
+name: Pool Tooling
+
+# Issues #1993-#1996: position NFT publisher, price feed manifest, pool
+# invariant check and accrual index. Runs the same checks as .husky/pre-push
+# and the accrual-index Makefile targets, plus every test for these tools.
+
+on:
+  push:
+    branches: ["main", "dev"]
+    paths:
+      - "contracts/flashloan/price_feed.ts"
+      - "contracts/pool/price_feed/**"
+      - "contracts/oracle/pool_invariant_check.ts"
+      - "contracts/risk/pool_invariant_check/**"
+      - "contracts/pool/accrual_index.ts"
+      - "contracts/migration/accrual_index/**"
+      - "workers/src/jobs/position_NFT.ts"
+      - "workers/src/jobs/__tests__/position_NFT.test.ts"
+      - ".husky/pre-push"
+      - "Makefile"
+      - ".github/workflows/pool-tooling.yml"
+  pull_request:
+    branches: ["main", "dev"]
+    paths:
+      - "contracts/flashloan/price_feed.ts"
+      - "contracts/pool/price_feed/**"
+      - "contracts/oracle/pool_invariant_check.ts"
+      - "contracts/risk/pool_invariant_check/**"
+      - "contracts/pool/accrual_index.ts"
+      - "contracts/migration/accrual_index/**"
+      - "workers/src/jobs/position_NFT.ts"
+      - "workers/src/jobs/__tests__/position_NFT.test.ts"
+      - ".husky/pre-push"
+      - "Makefile"
+      - ".github/workflows/pool-tooling.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract-tooling:
+    name: Price feed, invariants, accrual index (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ["22", "24"]
+    env:
+      TS_NODE: node --no-warnings --experimental-strip-types
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Tests
+        run: |
+          $TS_NODE --test \
+            contracts/pool/price_feed/price_feed.test.ts \
+            contracts/risk/pool_invariant_check/pool_invariant_check.test.ts \
+            contracts/migration/accrual_index/accrual_index.test.ts
+      - name: Price feed manifest (pre-push check)
+        run: $TS_NODE contracts/flashloan/price_feed.ts
+      - name: Pool invariants (pre-push check)
+        run: $TS_NODE contracts/oracle/pool_invariant_check.ts
+      - name: Accrual index is up to date
+        run: make accrual-index-check
+
+  position-nft:
+    name: Position NFT worker job
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Tests (coverage thresholds enforced)
+        run: npm run test:position-nft
+      - name: Dev loop smoke run
+        run: POSITION_NFT_RUN_ONCE=1 npm run dev:position-nft

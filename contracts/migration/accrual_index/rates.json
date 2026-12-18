@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "asOf": 1700000000,
+  "assets": [
+    {
+      "asset": "XLM",
+      "reserveFactorBps": 1000,
+      "segments": [
+        { "from": 1690000000, "borrowRateBps": 400, "utilizationBps": 4000 },
+        { "from": 1695000000, "borrowRateBps": 650, "utilizationBps": 5000 }
+      ]
+    },
+    {
+      "asset": "USDC",
+      "reserveFactorBps": 1500,
+      "segments": [
+        { "from": 1690000000, "borrowRateBps": 300, "utilizationBps": 1500 },
+        { "from": 1698000000, "borrowRateBps": 350, "utilizationBps": 1666 }
+      ]
+    }
+  ]
+}
