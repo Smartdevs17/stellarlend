@@ -1,3 +1,10 @@
+# Worker jobs
+
+| Job | Issue | Docs |
+| --- | --- | --- |
+| `gracePeriodScan.ts` | #1758 | below |
+| `position_NFT.ts` | #1993 | [`ops/runbooks/position_NFT`](../../../ops/runbooks/position_NFT/README.md) — zero-config dev loop: `npm run dev:position-nft` |
+
 # Grace-period scan job (issue #1758)
 
 `gracePeriodScan.ts` is the worker-side scheduler for the grace-period alert

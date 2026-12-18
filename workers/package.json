@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "jest --coverage --verbose",
     "test:run": "jest --coverage --verbose --forceExit",
+    "test:position-nft": "jest src/jobs/__tests__/position_NFT.test.ts --coverage --collectCoverageFrom=src/jobs/position_NFT.ts",
+    "dev:position-nft": "node --no-warnings --experimental-strip-types src/jobs/position_NFT.ts",
     "lint": "eslint src --ext .ts"
   },
   "keywords": ["stellar", "defi", "lending", "workers", "events"],
