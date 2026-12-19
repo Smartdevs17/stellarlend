@@ -1,0 +1,7 @@
+# Signed rate shock scenarios (issue #1980)
+
+A scenario envelope has a 28-byte header (`nonce`, issue time, expiry, record count) followed by 56-byte records (asset id, shock bps, oracle price, collateral and debt). The maximum payload is 4 KiB and 64 records. Length is checked before parsing or signature verification. The signature covers the exact canonical bytes. Scenarios require a known nonzero asset, a shock in -9,900..=10,000 bps, and a positive oracle price. Envelopes are valid for at most five minutes, cannot be future-issued or expired, and each nonce can be consumed once; a full replay cache fails closed until expired entries are reclaimed.
+
+The host provides an Ed25519-backed `ScenarioVerifier`. The portal mirror in `developer-portal/app/rate_shock_scenario.ts` enforces the same byte ceiling, verifies signatures, validates records and caches nonces. It emits decision codes through an optional callback and never logs payloads.
+
+Rollback: stop using the scenario verifier and keep the conservative default rate-shock parameters. Validation: `cargo test --manifest-path contracts/liquidation/rate_shock_scenario/Cargo.toml` and `npx vitest run developer-portal/app/rate_shock_scenario.test.ts`.

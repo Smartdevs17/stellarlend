@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-rate-shock-scenario"
+version = "0.1.0"
+edition = "2021"
+description = "signed rate shock scenarios with replay and content length guards"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
