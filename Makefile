@@ -3,7 +3,7 @@
 # build logic stays in one place only.
 
 .DEFAULT_GOAL := help
-.PHONY: help dev fmt check lint test ci devnet local-net local-net-down clean
+.PHONY: help dev fmt check lint test ci devnet local-net local-net-down clean position-nft-check position-nft-test position-nft-docs
 
 help: ## List available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-18s %s\n", $$1, $$2}'
@@ -42,3 +42,15 @@ local-net-down: ## Stop local docker network
 clean: ## Remove build artifacts
 	@cargo clean --manifest-path stellar-lend/Cargo.toml
 	@rm -rf node_modules test-results coverage
+
+position-nft-check: ## Type-check Position NFT Rust crate and backend module
+	@cargo clippy --manifest-path contracts/risk/position_NFT/Cargo.toml --all-targets -- -D warnings
+	@npx tsc --noEmit --strict backend/src/lib/position_NFT.ts
+
+position-nft-test: ## Run Position NFT Rust and TypeScript unit tests
+	@cargo test --manifest-path contracts/risk/position_NFT/Cargo.toml
+	@npx vitest run backend/src/lib/__tests__/position_NFT.test.ts
+
+position-nft-docs: ## Verify Position NFT documentation files exist
+	@test -s contracts/risk/position_NFT/README.md
+	@echo "Position NFT docs verified: contracts/risk/position_NFT/README.md"

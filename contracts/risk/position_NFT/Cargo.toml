@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-position-nft"
+version = "0.1.0"
+edition = "2021"
+description = "no_std tokenized lending position NFT registry and risk validation"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]

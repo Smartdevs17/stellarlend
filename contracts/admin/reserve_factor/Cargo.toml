@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-reserve-factor"
+version = "0.1.0"
+edition = "2021"
+description = "no_std protocol reserve factor administration, interest splitting, and CI validation"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]

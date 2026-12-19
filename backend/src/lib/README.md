@@ -5,6 +5,8 @@ Shared runtime primitives for the StellarLend backend:
 - `clock.ts` — injectable wall-clock abstraction (`Clock`, `systemClock`).
 - `queryBudget.ts` — per-tenant SQL query budget enforcement and slow-query classification (issue #1773).
 - `db.ts` — budget-enforced, observable SQL database wrapper (`BudgetedDatabase`, `adaptPgPool`).
+- `volatility_replay.ts` — nonce-bound replay guard for auction volatility feed updates (issue #1985).
+- `position_NFT.ts` — tokenized lending position NFT metadata, risk-tiering, and transfer/burn guards (issue #1987).
 
 ---
 
