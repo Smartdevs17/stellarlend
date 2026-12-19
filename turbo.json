@@ -17,6 +17,19 @@
       "inputs": ["Cargo.toml", "Cargo.lock", "contracts/**/*.rs", "contracts/**/Cargo.toml"],
       "outputs": ["target/debug/.fingerprint/**", "target/debug/deps/**"],
       "cache": true
+    },
+    "pool-invariant-check": {
+      "inputs": [
+        "contracts/liquidation/pool_invariant_check/**/*.rs",
+        "contracts/liquidation/pool_invariant_check/Cargo.toml",
+        "contracts/positions/pool_invariant_check.ts",
+        "contracts/positions/pool_invariant_check.test.ts"
+      ],
+      "outputs": [
+        "contracts/liquidation/pool_invariant_check/target/debug/.fingerprint/**",
+        "contracts/liquidation/pool_invariant_check/target/debug/deps/**"
+      ],
+      "cache": true
     }
   }
 }
