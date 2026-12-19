@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-lender-yield-history"
+version = "0.1.0"
+edition = "2021"
+description = "signed lender yield history with strict payload ceilings"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
