@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-health-factor"
+version = "0.1.0"
+edition = "2021"
+description = "no_std rate-limited health factor with abuse-report intake"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
