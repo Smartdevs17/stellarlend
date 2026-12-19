@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-flashloan-cross-pool-migration"
+version = "0.1.0"
+edition = "2021"
+description = "no_std flashloan-backed cross-pool collateral migration validator"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
