@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { EgressDeniedError } from '../backend/src/lib/volatility_replay';
-import { assertPriceSourceEgress, haircutValue, MAX_HAIRCUT_BPS, PRICE_SCALE, runHaircutFuzz } from './collateral_haircut';
+import {
+  ADR_LINKS,
+  assertPriceSourceEgress,
+  evaluateAuctionHaircut,
+  haircutValue,
+  MAX_HAIRCUT_BPS,
+  PRICE_SCALE,
+  runHaircutFuzz,
+} from './collateral_haircut';
 
 function config() {
   const allowed: string[] = [];
@@ -66,9 +74,69 @@ describe('collateral haircut math (#1975)', () => {
     expect(() => haircutValue(1n, PRICE_SCALE, 1.5)).toThrow(RangeError);
   });
 
-  it('passes a deterministic 1,000-iteration fuzz sweep', () => {
-    const report = runHaircutFuzz({ seed: 1975, iterations: 1_000 });
+  it('passes a deterministic 1,000-iteration fuzz sweep and emits completion hook', () => {
+    const reports: number[] = [];
+    const report = runHaircutFuzz({
+      seed: 1975,
+      iterations: 1_000,
+      hooks: { onFuzzCompleted: (r) => reports.push(r.iterations) },
+    });
     expect(report.failures).toEqual([]);
     expect(report.passed).toBe(true);
+    expect(reports).toEqual([1_000]);
+  });
+});
+
+describe('auction collateral haircut parity and ADR links (#1990)', () => {
+  const policy = {
+    minHaircutBps: 500,
+    baseHaircutBps: 1_500,
+    maxVolatilitySurchargeBps: 2_500,
+    maxPriceAgeSecs: 300,
+  };
+
+  it('exposes valid ADR links', () => {
+    expect(ADR_LINKS.adrProcess).toBe('docs/adr/0001-record-architecture-decisions.md');
+    expect(ADR_LINKS.auctionCollateralHaircut).toBe('docs/adr/0002-auction-collateral-haircut.md');
+  });
+
+  it('evaluates auction valuations, clamps at MAX_HAIRCUT_BPS, and emits hooks', () => {
+    const valuations: number[] = [];
+    const rejected: string[] = [];
+    const v = evaluateAuctionHaircut(
+      policy,
+      { amount: 100n, price: 2n * PRICE_SCALE, publishedAtSecs: 1_000, nowSecs: 1_100, volatilitySurchargeBps: 500 },
+      { onAuctionValuation: (res) => valuations.push(res.effectiveHaircutBps), onPolicyRejected: (r) => rejected.push(r) },
+    );
+    expect(v).toEqual({
+      grossValue: 200n,
+      haircutValue: 160n,
+      discountAmount: 40n,
+      effectiveHaircutBps: 2_000,
+    });
+    expect(valuations).toEqual([2_000]);
+
+    const clamped = evaluateAuctionHaircut(
+      { minHaircutBps: 500, baseHaircutBps: 8_000, maxVolatilitySurchargeBps: 2_000, maxPriceAgeSecs: 300 },
+      { amount: 100n, price: PRICE_SCALE, publishedAtSecs: 100, nowSecs: 100, volatilitySurchargeBps: 2_000 },
+    );
+    expect(clamped.effectiveHaircutBps).toBe(MAX_HAIRCUT_BPS);
+    expect(clamped.haircutValue).toBe(10n);
+
+    expect(() =>
+      evaluateAuctionHaircut(
+        policy,
+        { amount: 10n, price: PRICE_SCALE, publishedAtSecs: 1_000, nowSecs: 1_301, volatilitySurchargeBps: 0 },
+        { onPolicyRejected: (r) => rejected.push(r) },
+      ),
+    ).toThrow(RangeError);
+    expect(() =>
+      evaluateAuctionHaircut(
+        policy,
+        { amount: 10n, price: PRICE_SCALE, publishedAtSecs: 1_001, nowSecs: 1_000, volatilitySurchargeBps: 0 },
+        { onPolicyRejected: (r) => rejected.push(r) },
+      ),
+    ).toThrow(RangeError);
+    expect(rejected).toEqual(['stale_price:301', 'price_from_future']);
   });
 });
