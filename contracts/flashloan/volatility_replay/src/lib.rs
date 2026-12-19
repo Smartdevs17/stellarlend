@@ -137,6 +137,34 @@ pub fn replay(samples: &[Sample]) -> Result<VolatilityStats, ReplayError> {
     })
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ReplayGateDecision {
+    pub allowed: bool,
+    pub max_return_bps: i128,
+    pub stats: VolatilityStats,
+}
+
+/// Evaluate the flash-loan volatility gate and return both the decision and
+/// computed [`VolatilityStats`] for contract event/metric emission.
+/// Any replay error keeps flash loans closed (fail closed).
+pub fn evaluate_flash_loan_gate(
+    declared_len: usize,
+    payload: &[u8],
+    max_return_bps: i128,
+) -> Result<ReplayGateDecision, ReplayError> {
+    let mut buf = [Sample {
+        timestamp: 0,
+        price: 0,
+    }; MAX_REPLAY_SAMPLES];
+    let samples = decode_replay(declared_len, payload, &mut buf)?;
+    let stats = replay(samples)?;
+    Ok(ReplayGateDecision {
+        allowed: stats.max_abs_return_bps <= max_return_bps,
+        max_return_bps,
+        stats,
+    })
+}
+
 /// Flash loans stay open only while the worst step return is within the limit.
 /// Any replay error keeps them closed (fail closed).
 pub fn flash_loans_allowed(
@@ -144,12 +172,7 @@ pub fn flash_loans_allowed(
     payload: &[u8],
     max_return_bps: i128,
 ) -> Result<bool, ReplayError> {
-    let mut buf = [Sample {
-        timestamp: 0,
-        price: 0,
-    }; MAX_REPLAY_SAMPLES];
-    let samples = decode_replay(declared_len, payload, &mut buf)?;
-    Ok(replay(samples)?.max_abs_return_bps <= max_return_bps)
+    Ok(evaluate_flash_loan_gate(declared_len, payload, max_return_bps)?.allowed)
 }
 
 #[cfg(test)]
@@ -248,6 +271,50 @@ mod tests {
         assert_eq!(
             replay(&[s(1, 1), s(2, i128::MAX)]),
             Err(ReplayError::Overflow)
+        );
+    }
+
+    #[test]
+    fn empty_and_single_sample_payloads_fail_closed() {
+        assert_eq!(
+            flash_loans_allowed(0, &[], 100),
+            Err(ReplayError::TooFewSamples)
+        );
+        let mut buf = [0u8; SAMPLE_BYTES];
+        let n = encode(&[(1, 10_000)], &mut buf);
+        assert_eq!(
+            flash_loans_allowed(n, &buf[..n], 100),
+            Err(ReplayError::TooFewSamples)
+        );
+    }
+
+    #[test]
+    fn gate_decision_exposes_stats_and_negative_limit_fails_closed() {
+        let mut buf = [0u8; SAMPLE_BYTES * 2];
+        let n = encode(&[(10, 10_000), (20, 10_050)], &mut buf);
+        let decision = evaluate_flash_loan_gate(n, &buf[..n], 50).unwrap();
+        assert!(decision.allowed);
+        assert_eq!(decision.max_return_bps, 50);
+        assert_eq!(decision.stats.samples, 2);
+        assert_eq!(decision.stats.max_abs_return_bps, 50);
+        assert_eq!(decision.stats.mean_abs_return_bps, 50);
+
+        let closed = evaluate_flash_loan_gate(n, &buf[..n], -1).unwrap();
+        assert!(!closed.allowed);
+    }
+
+    #[test]
+    fn direct_replay_enforces_sample_ceiling() {
+        let too_many = [Sample {
+            timestamp: 1,
+            price: 100,
+        }; MAX_REPLAY_SAMPLES + 1];
+        assert_eq!(
+            replay(&too_many),
+            Err(ReplayError::ContentTooLarge {
+                declared: (MAX_REPLAY_SAMPLES + 1) * SAMPLE_BYTES,
+                max: MAX_REPLAY_BYTES,
+            })
         );
     }
 }
