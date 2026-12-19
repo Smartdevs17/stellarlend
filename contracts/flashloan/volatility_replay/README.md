@@ -27,9 +27,31 @@ declared length or the ceiling, refuses a short body, and caps the sample count.
 Rollback: lower the `max_return_bps` limit to pause flash loans while
 investigating. The ceilings themselves need no configuration.
 
+## TypeScript Parity & Observability (issue #1989)
+
+`packages/stellarlend-math/volatility_replay.ts` mirrors this crate in pure
+`bigint` TypeScript (`encodeReplay`, `decodeReplay`, `replayVolatility`,
+`evaluateFlashLoanGate`, `flashLoansAllowed`) with identical big-endian
+24-byte sample encoding (`u64 timestamp || i128 price`), error codes, and
+optional `VolatilityReplayHooks` (`onReplayEvaluated`, `onReplayRejected`,
+`onFlashLoanGateDecision`) for structured logging, metrics, and tracing.
+
+On-chain callers can use `evaluate_flash_loan_gate` to obtain a
+`ReplayGateDecision` containing both `allowed` and `VolatilityStats` for
+contract event emission.
+
 ## Validation
 
 ```bash
+make volatility-replay-check
+make volatility-replay-test
+make volatility-replay-docs
+```
+
+Or run the underlying commands directly:
+
+```bash
 cargo test --manifest-path contracts/flashloan/volatility_replay/Cargo.toml
+node --test packages/stellarlend-math/volatility_replay.test.ts
 npx vitest run contracts/accrual/volatility_replay.test.ts
 ```
