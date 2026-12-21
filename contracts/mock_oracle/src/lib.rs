@@ -128,6 +128,13 @@ impl MockOracleContract {
 mod tests {
     use super::*;
     use oracle_adapter::{ContractPriceSource, NoopTelemetry, OracleAdapter};
+    use soroban_sdk::testutils::Ledger;
+
+    fn env() -> Env {
+        let env = Env::default();
+        env.ledger().set_timestamp(1_000);
+        env
+    }
 
     fn quote(env: &Env, price: i128) -> PriceQuote {
         PriceQuote {
@@ -141,7 +148,7 @@ mod tests {
 
     #[test]
     fn in_memory_mock_feeds_the_adapter() {
-        let env = Env::default();
+        let env = env();
         let asset = Symbol::new(&env, "XLM");
         let mut source = MockPriceSource::new(&env);
         assert_eq!(
@@ -157,7 +164,7 @@ mod tests {
 
     #[test]
     fn in_memory_mock_failure_is_reported() {
-        let env = Env::default();
+        let env = env();
         let asset = Symbol::new(&env, "XLM");
         let mut source = MockPriceSource::new(&env);
         source.set_price(asset.clone(), quote(&env, 123));
@@ -171,7 +178,7 @@ mod tests {
 
     #[test]
     fn registered_mock_contract_binds_through_the_client() {
-        let env = Env::default();
+        let env = env();
         let asset = Symbol::new(&env, "XLM");
         let id = env.register(MockOracleContract, ());
         let client = MockOracleContractClient::new(&env, &id);
@@ -196,7 +203,7 @@ mod tests {
 
     #[test]
     fn mock_contract_falls_back_to_an_in_memory_source() {
-        let env = Env::default();
+        let env = env();
         let asset = Symbol::new(&env, "XLM");
         let id = env.register(MockOracleContract, ());
         let client = MockOracleContractClient::new(&env, &id);

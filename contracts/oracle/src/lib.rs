@@ -1,4 +1,6 @@
 #![no_std]
+pub use oracle_adapter_core::*;
+
 use soroban_sdk::{contract, contractimpl, contracterror, Address, Env, Symbol, symbol_short};
 
 #[contracterror]
