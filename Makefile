@@ -3,6 +3,11 @@
 # build logic stays in one place only.
 
 .DEFAULT_GOAL := help
+.PHONY: help dev fmt check lint test ci devnet local-net local-net-down clean \
+	accrual-index accrual-index-check accrual-index-test
+
+# Runs TypeScript tooling without a build step (Node >= 22.18).
+TS_NODE := node --no-warnings --experimental-strip-types
 .PHONY: help dev fmt check lint test ci devnet local-net local-net-down clean position-nft-check position-nft-test position-nft-docs volatility-replay-check volatility-replay-test volatility-replay-docs
 
 help: ## List available targets
@@ -38,6 +43,15 @@ local-net: ## Start local docker network
 
 local-net-down: ## Stop local docker network
 	@just local-net-down
+
+accrual-index: ## Recompute and publish the pool accrual index (contracts/migration/accrual_index)
+	@$(TS_NODE) contracts/pool/accrual_index.ts publish
+
+accrual-index-check: ## Fail if the published accrual index is out of date with rates.json
+	@$(TS_NODE) contracts/pool/accrual_index.ts check
+
+accrual-index-test: ## Run the accrual index tests
+	@$(TS_NODE) --test contracts/migration/accrual_index/accrual_index.test.ts
 
 clean: ## Remove build artifacts
 	@cargo clean --manifest-path stellar-lend/Cargo.toml
