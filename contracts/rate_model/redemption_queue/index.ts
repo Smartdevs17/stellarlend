@@ -210,9 +210,10 @@ export class RedemptionQueueService {
     if (item.attempts >= this.policy.maxDeliveryAttempts) fail('ATTEMPTS_EXHAUSTED', 'maximum delivery attempts reached');
     if (!this.deliverBinding) fail('NO_DELIVERY_HANDLER', 'no redemption delivery handler is configured');
 
+    const startedAtMs = safeNow(this.nowMs);
     item.status = 'processing';
     item.attempts += 1;
-    this.emit({ type: 'delivery_started', redemptionId: id, userAddress: item.userAddress, atMs: safeNow(this.nowMs), attempt: item.attempts });
+    this.emit({ type: 'delivery_started', redemptionId: id, userAddress: item.userAddress, atMs: startedAtMs, attempt: item.attempts });
     const pending = this.performDelivery(item);
     this.inFlight.set(id, pending);
     try { return await pending; } finally { this.inFlight.delete(id); }

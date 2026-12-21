@@ -128,7 +128,7 @@ describe('redemption queue with idempotent delivery (#1904)', () => {
     await expect(service.deliver(item.id)).rejects.toMatchObject({ code: 'DELIVERY_FAILED' });
     await expect(service.retry(item.id)).rejects.toMatchObject({ code: 'DELIVERY_FAILED' });
     expect(calls).toBe(2);
-    expectQueueError(() => service.retry(item.id), 'ATTEMPTS_EXHAUSTED');
+    await expect(service.retry(item.id)).rejects.toMatchObject({ code: 'ATTEMPTS_EXHAUSTED' });
     expect(service.cancel(item.id)).toBe(true);
     expect(service.get(item.id)?.status).toBe('cancelled');
     expect(service.cancel(item.id)).toBe(false);
