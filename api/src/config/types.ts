@@ -101,6 +101,23 @@ export interface PushConfig {
   vapidSubject: string;
 }
 
+export interface FeatureFlags {
+  vetoWindow: boolean;
+  attestationSigner: boolean;
+  liquidationCooldown: boolean;
+}
+
+export interface GovernanceSnapshot {
+  timestamp: number;
+  totalSupply: string;
+  circulatingSupply: string;
+  treasury: string;
+  proposalCount: number;
+  activeVotes: number;
+  quorum: string;
+  participationRate: number;
+}
+
 export interface AppConfig {
   server: ServerConfig;
   stellar: StellarConfig;
@@ -119,6 +136,7 @@ export interface AppConfig {
   subscriptions: SubscriptionConfig;
   cors: CorsConfig;
   push: PushConfig;
+  features: FeatureFlags;
 }
 
 export interface ConfigAuditEntry {

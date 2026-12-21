@@ -6,3 +6,10 @@
 
 REPO_ROOT="$(cd "$(dirname -- "$0")/.." && pwd)"
 bash "$REPO_ROOT/scripts/no-println.sh" --staged
+
+if [ "${CROSS_POOL_VALIDATE_ALL:-0}" = "1" ] || git -C "$REPO_ROOT" diff --cached --name-only | grep -qE '^(contracts/flashloan/cross_pool_migration|backend/src/services/cross_pool_migration\.ts|backend/src/services/__tests__/cross_pool_migration\.test\.ts)'; then
+  echo "pre-push: validating cross-pool migration (#1991)..."
+  cargo clippy --manifest-path "$REPO_ROOT/contracts/flashloan/cross_pool_migration/Cargo.toml" --all-targets -- -D warnings
+  cargo test --manifest-path "$REPO_ROOT/contracts/flashloan/cross_pool_migration/Cargo.toml"
+  node --test "$REPO_ROOT/backend/src/services/__tests__/cross_pool_migration.test.ts"
+fi

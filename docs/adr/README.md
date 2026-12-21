@@ -10,6 +10,7 @@ An Architectural Decision Record (ADR) captures a single architecture decision m
 | Number | Title | Status | Date | PR |
 | :--- | :--- | :--- | :--- | :--- |
 | [ADR-0001](0001-record-architecture-decisions.md) | Record Architecture Decisions | Accepted | 2026-11-25 | #1788 |
+| [ADR-0002](0002-auction-collateral-haircut.md) | Auction Collateral Haircut Bounds and Monotonicity | Accepted | 2026-12-19 | #1990 |
 
 ## Creating a New ADR
 1. Copy [template.md](template.md) to `docs/adr/[NUMBER]-[title-in-kebab-case].md` (format: 4-digit zero-padded number, e.g. `0002-liquidator-incentive-curve.md`).

@@ -35,6 +35,7 @@ pub const EMERGENCY_WINDOW_SECS: u64 = 86_400;
 const NEXT_ID_KEY: Symbol = symbol_short!("TL_NEXT");
 const ACTION_KEY: Symbol = symbol_short!("TL_ACT");
 const EMERGENCY_UNTIL_KEY: Symbol = symbol_short!("EMERG_TTL");
+const VETO_WINDOW_KEY: Symbol = symbol_short!("VETO_WIN");
 const EVENT_TOPIC: Symbol = symbol_short!("timelock");
 
 /// Lifecycle state of a queued action.
@@ -193,6 +194,16 @@ pub fn is_emergency_active(env: &Env) -> bool {
         .get(&EMERGENCY_UNTIL_KEY)
         .unwrap_or(0);
     env.ledger().timestamp() < until
+}
+
+/// Set the veto window duration in seconds.
+pub fn set_veto_window(env: &Env, window_secs: u64) {
+    env.storage().instance().set(&VETO_WINDOW_KEY, &window_secs);
+}
+
+/// Get the current veto window duration.
+pub fn get_veto_window(env: &Env) -> u64 {
+    env.storage().instance().get(&VETO_WINDOW_KEY).unwrap_or(0)
 }
 
 fn load(env: &Env, id: u64) -> QueuedAction {

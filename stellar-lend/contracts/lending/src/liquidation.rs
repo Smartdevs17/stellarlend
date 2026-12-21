@@ -39,6 +39,8 @@ pub enum LiquidationError {
     Unprofitable = 4,
     /// Arithmetic overflow.
     Overflow = 5,
+    /// Liquidation cooldown period not elapsed.
+    CooldownActive = 6,
 }
 
 /// All state needed to validate and price a liquidation, read in one batch.
@@ -57,6 +59,8 @@ pub struct PositionSnapshot {
     pub liquidation_incentive_bps: i128,
     /// Timestamp of the oracle price used to build this snapshot.
     pub oracle_timestamp: u64,
+    /// Last liquidation timestamp for this borrower.
+    pub last_liquidation_timestamp: u64,
 }
 
 /// Outcome of a validated liquidation plan.
@@ -124,6 +128,11 @@ pub fn is_oracle_fresh(oracle_timestamp: u64, now: u64, max_age_secs: u64) -> bo
     now.saturating_sub(oracle_timestamp) <= max_age_secs
 }
 
+/// Check if liquidation cooldown period has elapsed.
+pub fn is_cooldown_elapsed(last_liquidation_timestamp: u64, now: u64, cooldown_secs: u64) -> bool {
+    now.saturating_sub(last_liquidation_timestamp) >= cooldown_secs
+}
+
 /// Abort when the bonus cannot cover the estimated execution cost.
 pub fn abort_if_unprofitable(
     bonus_value: i128,
@@ -142,7 +151,8 @@ pub fn abort_if_unprofitable(
 /// 2. health-factor check — pure arithmetic over the already-batched snapshot
 /// 3. profitability/close-factor clamp — pure arithmetic
 /// 4. oracle freshness — depends on the (already fetched) oracle timestamp
-/// 5. gas-vs-profit guard — final pure comparison
+/// 5. cooldown check — simple timestamp comparison
+/// 6. gas-vs-profit guard — final pure comparison
 ///
 /// All checks complete before the caller performs any storage write or token
 /// transfer, so a rejected liquidation costs only the batched read.
@@ -152,6 +162,7 @@ pub fn plan_liquidation(
     requested_repay_value: i128,
     now: u64,
     max_oracle_age_secs: u64,
+    cooldown_secs: u64,
     est_gas_cost: i128,
 ) -> Result<LiquidationPlan, LiquidationError> {
     // 1. Cheapest: input sign check (no storage).
@@ -181,7 +192,12 @@ pub fn plan_liquidation(
         return Err(LiquidationError::StaleOracle);
     }
 
-    // 5. Gas-vs-profit guard — final pure comparison.
+    // 5. Cooldown check — prevents rapid successive liquidations.
+    if !is_cooldown_elapsed(snapshot.last_liquidation_timestamp, now, cooldown_secs) {
+        return Err(LiquidationError::CooldownActive);
+    }
+
+    // 6. Gas-vs-profit guard — final pure comparison.
     let seize = seize_value(repay_value, snapshot.liquidation_incentive_bps)?;
     let bonus = seize
         .checked_sub(repay_value)
@@ -207,6 +223,7 @@ mod unit {
             close_factor_bps: 5_000,          // 50%
             liquidation_incentive_bps: 1_000, // 10%
             oracle_timestamp: 100,
+            last_liquidation_timestamp: 0,
         }
     }
 
@@ -218,35 +235,46 @@ mod unit {
             ..snap()
         };
         // hf = 2000*8000/1000 = 16000 > 10000 ⇒ healthy.
-        let res = plan_liquidation(&s, 100, 100, 60, 0);
+        let res = plan_liquidation(&s, 100, 100, 60, 0, 0);
         assert_eq!(res, Err(LiquidationError::PositionHealthy));
     }
 
     #[test]
     fn invalid_amount_is_cheapest_check() {
         // Even a healthy/stale position rejects a non-positive amount first.
-        let res = plan_liquidation(&snap(), 0, 1_000_000, 60, 0);
+        let res = plan_liquidation(&snap(), 0, 1_000_000, 60, 0, 0);
         assert_eq!(res, Err(LiquidationError::InvalidAmount));
     }
 
     #[test]
     fn stale_oracle_rejected() {
         // hf = 1000*8000/1000 = 8000 < 10000 ⇒ liquidatable, but oracle is old.
-        let res = plan_liquidation(&snap(), 100, 1_000, 60, 0);
+        let res = plan_liquidation(&snap(), 100, 1_000, 60, 0, 0);
         assert_eq!(res, Err(LiquidationError::StaleOracle));
     }
 
     #[test]
     fn unprofitable_rejected() {
         // repay 100 ⇒ bonus 10; gas cost 50 ⇒ abort.
-        let res = plan_liquidation(&snap(), 100, 150, 60, 50);
+        let res = plan_liquidation(&snap(), 100, 150, 60, 0, 50);
         assert_eq!(res, Err(LiquidationError::Unprofitable));
+    }
+
+    #[test]
+    fn cooldown_active_rejected() {
+        let s = PositionSnapshot {
+            last_liquidation_timestamp: 100,
+            ..snap()
+        };
+        // liquidation at 150, cooldown 100 secs ⇒ blocked.
+        let res = plan_liquidation(&s, 100, 150, 60, 100, 10);
+        assert_eq!(res, Err(LiquidationError::CooldownActive));
     }
 
     #[test]
     fn happy_path_clamps_to_close_factor() {
         // request 900 but close factor caps repay at 500; bonus = 50.
-        let plan = plan_liquidation(&snap(), 900, 150, 60, 10).unwrap();
+        let plan = plan_liquidation(&snap(), 900, 150, 60, 0, 10).unwrap();
         assert_eq!(plan.repay_value, 500);
         assert_eq!(plan.seize_value, 550);
         assert_eq!(plan.bonus_value, 50);
@@ -263,6 +291,12 @@ mod unit {
         assert!(is_oracle_fresh(100, 160, 60));
         assert!(!is_oracle_fresh(100, 161, 60));
     }
+
+    #[test]
+    fn cooldown_boundary() {
+        assert!(is_cooldown_elapsed(100, 200, 100));
+        assert!(!is_cooldown_elapsed(100, 199, 100));
+    }
 }
 
 // Unified error registry: protocol-wide global codes, messages and recovery
@@ -274,4 +308,5 @@ stellarlend_errors::impl_contract_error! {
     StaleOracle => PriceUnavailable, "Oracle price is older than the freshness window";
     Unprofitable => InvalidState, "Estimated gas cost exceeds the liquidation bonus — not worth executing";
     Overflow => Overflow, "Arithmetic overflow";
+    CooldownActive => InvalidState, "Liquidation cooldown period not elapsed";
 }

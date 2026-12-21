@@ -1266,9 +1266,18 @@ pub fn set_close_factor_bps(env: &Env, admin: &Address, bps: i128) -> Result<(),
     if bps <= 0 || bps > 10000 {
         return Err(BorrowError::InvalidAmount);
     }
+    let previous = get_close_factor_bps(env);
     env.storage()
         .persistent()
         .set(&BorrowDataKey::CloseFactorBps, &bps);
+    
+    crate::events::CloseFactorUpdatedEvent {
+        admin: admin.clone(),
+        previous_bps: previous,
+        new_bps: bps,
+        timestamp: env.ledger().timestamp(),
+    }
+    .publish(env);
     Ok(())
 }
 

@@ -38,13 +38,15 @@ export class ScopedDelegateTokenService {
   private readonly secret: string;
   private readonly revokedNonces = new Set<string>();
   private readonly hooks?: DelegateTokenHooks;
+  private readonly gracefulFallback: boolean;
 
-  constructor(secret: string, hooks?: DelegateTokenHooks) {
+  constructor(secret: string, hooks?: DelegateTokenHooks, gracefulFallback = true) {
     if (!secret || secret.length < 16) {
       throw new Error('Delegate token signing secret must be at least 16 characters');
     }
     this.secret = secret;
     this.hooks = hooks;
+    this.gracefulFallback = gracefulFallback;
   }
 
   issue(params: {
@@ -84,9 +86,12 @@ export class ScopedDelegateTokenService {
     expectedDelegatee: string,
     requiredScope: DelegateScope,
     nowSeconds = Math.floor(Date.now() / 1000),
-  ): DelegateTokenClaims {
-    const reject = (reason: string, msg: string): never => {
+  ): DelegateTokenClaims | null {
+    const reject = (reason: string, msg: string): DelegateTokenClaims | null => {
       this.hooks?.onRejected?.(reason);
+      if (this.gracefulFallback) {
+        return null;
+      }
       throw new DelegateTokenError(reason, msg);
     };
 

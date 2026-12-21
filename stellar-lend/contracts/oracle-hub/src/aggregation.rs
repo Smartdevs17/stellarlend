@@ -231,6 +231,10 @@ fn trimmed_mean_result(env: &Env, kept: &Vec<FeedQuote>) -> (i128, u32, u64) {
 /// Returns the combined price with its metadata, or a reason string when the
 /// quote set cannot produce a trustworthy price. Callers must treat any `Err`
 /// as "no price": the hub never publishes a partially validated aggregate.
+///
+/// Partial-failure semantics: if some quotes are outliers, they are rejected
+/// and the aggregate is computed from the remaining quotes. If fewer than 2
+/// quotes remain after rejection, the entire aggregation fails.
 pub fn aggregate(
     env: &Env,
     quotes: &Vec<FeedQuote>,
@@ -266,10 +270,6 @@ pub fn aggregate(
     let reference = median_of(&sorted_prices(env, quotes));
     let kept = filter_quotes(env, quotes, reference, max_deviation_bps);
     if kept.len() < 2 {
-        // A single surviving quote is not enough to distinguish an honest
-        // source from a corrupt one when the feed set has multiple sources.
-        // Returning an error is safer than allowing the unvalidated quote to
-        // control the aggregate price.
         return Err("Insufficient feeds after outlier filtering");
     }
 
@@ -279,8 +279,6 @@ pub fn aggregate(
         AggregationStrategy::TrimmedMean => trimmed_mean_result(env, &kept),
     };
 
-    // Re-anchor the deviation report on the surviving set so callers learn how
-    // far the sources they actually used disagree with each other.
     let kept_reference = median_of(&sorted_prices(env, &kept));
     let mut spread = 0i128;
     let mut min_stale = u64::MAX;

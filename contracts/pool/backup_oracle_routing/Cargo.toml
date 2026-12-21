@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-backup-oracle-routing"
+version = "0.1.0"
+edition = "2021"
+description = "bounded failover routing for backup oracle quotes"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]

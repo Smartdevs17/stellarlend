@@ -52,6 +52,29 @@ pub struct LiqIncentiveUpdatedEvent {
     pub timestamp: u64,
 }
 
+/// Close factor changed by admin.
+#[contractevent]
+#[derive(Clone, Debug)]
+pub struct CloseFactorUpdatedEvent {
+    #[topic]
+    pub admin: Address,
+    pub previous_bps: i128,
+    pub new_bps: i128,
+    pub timestamp: u64,
+}
+
+/// Health factor computed for a user position.
+#[contractevent]
+#[derive(Clone, Debug)]
+pub struct HealthFactorComputedEvent {
+    #[topic]
+    pub user: Address,
+    pub health_factor_bps: i128,
+    pub collateral_value: i128,
+    pub debt_value: i128,
+    pub timestamp: u64,
+}
+
 /// Interest rate model parameters changed (admin or governance action).
 #[contractevent]
 #[derive(Clone, Debug)]

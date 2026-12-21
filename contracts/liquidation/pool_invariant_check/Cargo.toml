@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-liquidation-pool-invariant-check"
+version = "0.1.0"
+edition = "2021"
+description = "no_std liquidation-time pool invariant verifier"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]

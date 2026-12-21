@@ -266,7 +266,20 @@ pub fn get_health_factor(env: &Env, user: &Address) -> i128 {
         .unwrap_or(0);
     let cv = total_collateral_value(env, user);
     let dv = debt_value(env, &position);
-    compute_health_factor(env, cv, dv, debt_balance > 0)
+    let health_factor = compute_health_factor(env, cv, dv, debt_balance > 0);
+    
+    if debt_balance > 0 {
+        crate::events::HealthFactorComputedEvent {
+            user: user.clone(),
+            health_factor_bps: health_factor,
+            collateral_value: cv,
+            debt_value: dv,
+            timestamp: env.ledger().timestamp(),
+        }
+        .publish(env);
+    }
+    
+    health_factor
 }
 
 /// Returns the maximum debt amount that can be liquidated for `user` in one call.

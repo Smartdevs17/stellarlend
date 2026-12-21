@@ -19,5 +19,7 @@ router.post('/guardian/emergency-approve', governanceController.guardianApproveE
 router.post('/guardian/emergency-execute', governanceController.guardianEmergencyExecute);
 router.post('/clean-queue', governanceController.cleanQueue);
 router.post('/delegate', governanceController.delegateVote);
+router.post('/veto', governanceController.vetoOperation);
+router.get('/snapshot', governanceController.getGovernanceSnapshot);
 
 export default router;

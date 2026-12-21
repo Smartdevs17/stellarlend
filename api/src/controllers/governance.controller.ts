@@ -302,3 +302,33 @@ export const delegateVote = async (req: Request, res: Response, next: NextFuncti
     return;
   }
 };
+
+export const vetoOperation = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { vetoerAddress, operationId, reason } = req.body as any;
+
+    if (!vetoerAddress || operationId === undefined) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required fields: vetoerAddress, operationId',
+      });
+    }
+
+    const result = await governanceService.vetoOperation({ vetoerAddress, operationId, reason });
+    logger.info('Operation vetoed', { operationId });
+    return res.status(200).json(result);
+  } catch (error) {
+    next(error);
+    return;
+  }
+};
+
+export const getGovernanceSnapshot = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const snapshot = await governanceService.getGovernanceSnapshot();
+    return res.status(200).json({ success: true, snapshot });
+  } catch (error) {
+    next(error);
+    return;
+  }
+};
