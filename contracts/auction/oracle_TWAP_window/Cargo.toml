@@ -1,0 +1,11 @@
+[package]
+name = "stellarlend-auction-twap-window"
+version = "0.1.0"
+edition = "2021"
+description = "Trait-based TWAP window adapter for auction oracle observations"
+license = "MIT"
+
+[lib]
+crate-type = ["rlib"]
+
+[workspace]
