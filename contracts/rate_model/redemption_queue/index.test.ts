@@ -54,6 +54,12 @@ describe('redemption queue with idempotent delivery (#1904)', () => {
     expect(events.map((event) => event.type)).toEqual(['enqueued', 'deduplicated']);
   });
 
+  it('rejects an invalid clock before accepting a request', () => {
+    const service = new RedemptionQueueService({}, { nowMs: () => -1 });
+    expectQueueError(() => service.enqueue(request()), 'INVALID_CLOCK');
+    expect(service.list()).toHaveLength(0);
+  });
+
   it('rejects reuse of an idempotency key for a different payload', () => {
     const { service } = setup();
     service.enqueue(request());

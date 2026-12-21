@@ -7,7 +7,7 @@ const IDEMPOTENCY_KEY = /^[A-Za-z0-9:_./-]{8,128}$/;
 
 export type RedemptionStatus = 'queued' | 'processing' | 'delivered' | 'failed' | 'cancelled';
 export type RedemptionErrorCode =
-  | 'INVALID_REQUEST' | 'INVALID_POLICY' | 'IDEMPOTENCY_CONFLICT'
+  | 'INVALID_REQUEST' | 'INVALID_POLICY' | 'INVALID_CLOCK' | 'IDEMPOTENCY_CONFLICT'
   | 'NOT_FOUND' | 'NOT_UNLOCKED' | 'ALREADY_CANCELLED'
   | 'ALREADY_PROCESSING' | 'ATTEMPTS_EXHAUSTED' | 'NO_DELIVERY_HANDLER'
   | 'DELIVERY_FAILED' | 'INVALID_RECEIPT' | 'UNAUTHORIZED';
@@ -84,9 +84,9 @@ function fail(code: RedemptionErrorCode, message: string): never {
 function safeNow(clock: () => number): number {
   let value: number;
   try { value = clock(); } catch (error) {
-    throw new RedemptionQueueError('INVALID_REQUEST', 'clock failed', error);
+    throw new RedemptionQueueError('INVALID_CLOCK', 'clock failed', error);
   }
-  if (!Number.isSafeInteger(value) || value < 0) fail('INVALID_REQUEST', 'clock must return a non-negative safe integer');
+  if (!Number.isSafeInteger(value) || value < 0) fail('INVALID_CLOCK', 'clock must return a non-negative safe integer');
   return value;
 }
 
@@ -206,20 +206,20 @@ export class RedemptionQueueService {
     if (item.status === 'delivered') return snapshot(item);
     if (item.status === 'cancelled') fail('ALREADY_CANCELLED', 'cancelled redemption cannot be delivered');
     if (item.status === 'processing') fail('ALREADY_PROCESSING', 'redemption is already processing');
-    if (safeNow(this.nowMs) < item.unlockAtMs) fail('NOT_UNLOCKED', 'redemption cooldown has not elapsed');
+    const startedAtMs = safeNow(this.nowMs);
+    if (startedAtMs < item.unlockAtMs) fail('NOT_UNLOCKED', 'redemption cooldown has not elapsed');
     if (item.attempts >= this.policy.maxDeliveryAttempts) fail('ATTEMPTS_EXHAUSTED', 'maximum delivery attempts reached');
     if (!this.deliverBinding) fail('NO_DELIVERY_HANDLER', 'no redemption delivery handler is configured');
 
-    const startedAtMs = safeNow(this.nowMs);
     item.status = 'processing';
     item.attempts += 1;
     this.emit({ type: 'delivery_started', redemptionId: id, userAddress: item.userAddress, atMs: startedAtMs, attempt: item.attempts });
-    const pending = this.performDelivery(item);
+    const pending = this.performDelivery(item, startedAtMs);
     this.inFlight.set(id, pending);
     try { return await pending; } finally { this.inFlight.delete(id); }
   }
 
-  private async performDelivery(item: MutableItem): Promise<RedemptionItem> {
+  private async performDelivery(item: MutableItem, startedAtMs: number): Promise<RedemptionItem> {
     try {
       const receipt = await this.deliverBinding!(snapshot(item), item.deliveryKey);
       if (typeof receipt !== 'string' || receipt.trim().length === 0 || receipt.length > 512) {
@@ -227,7 +227,7 @@ export class RedemptionQueueService {
       }
       item.status = 'delivered';
       item.receipt = receipt;
-      item.deliveredAtMs = safeNow(this.nowMs);
+      item.deliveredAtMs = (() => { try { return safeNow(this.nowMs); } catch { return startedAtMs; } })();
       item.lastError = undefined;
       this.emit({ type: 'delivered', redemptionId: item.id, userAddress: item.userAddress, atMs: item.deliveredAtMs, attempt: item.attempts });
       return snapshot(item);
@@ -235,7 +235,7 @@ export class RedemptionQueueService {
       item.status = 'failed';
       item.lastError = error instanceof Error ? error.message : String(error);
       const code = error instanceof RedemptionQueueError ? error.code : 'DELIVERY_FAILED';
-      this.emit({ type: 'delivery_failed', redemptionId: item.id, userAddress: item.userAddress, atMs: safeNow(this.nowMs), attempt: item.attempts, code });
+      this.emit({ type: 'delivery_failed', redemptionId: item.id, userAddress: item.userAddress, atMs: (() => { try { return safeNow(this.nowMs); } catch { return startedAtMs; } })(), attempt: item.attempts, code });
       throw error instanceof RedemptionQueueError ? error : new RedemptionQueueError('DELIVERY_FAILED', 'redemption delivery failed', error);
     }
   }
