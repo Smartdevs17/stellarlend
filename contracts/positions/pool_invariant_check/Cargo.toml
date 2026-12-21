@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-pool-invariant-check"
+version = "0.1.0"
+edition = "2021"
+description = "no_std rate-limited pool invariant verification gated by step-up WebAuthn assertions"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]

@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-flashloan-volatility-replay"
+version = "0.1.0"
+edition = "2021"
+description = "no_std bounded volatility replay gating flash loans"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]

@@ -8,6 +8,7 @@
 
 # Runs TypeScript tooling without a build step (Node >= 22.18).
 TS_NODE := node --no-warnings --experimental-strip-types
+.PHONY: help dev fmt check lint test ci devnet local-net local-net-down clean position-nft-check position-nft-test position-nft-docs volatility-replay-check volatility-replay-test volatility-replay-docs
 
 help: ## List available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-18s %s\n", $$1, $$2}'
@@ -55,3 +56,28 @@ accrual-index-test: ## Run the accrual index tests
 clean: ## Remove build artifacts
 	@cargo clean --manifest-path stellar-lend/Cargo.toml
 	@rm -rf node_modules test-results coverage
+
+position-nft-check: ## Type-check Position NFT Rust crate and backend module
+	@cargo clippy --manifest-path contracts/risk/position_NFT/Cargo.toml --all-targets -- -D warnings
+	@npx tsc --noEmit --strict backend/src/lib/position_NFT.ts
+
+position-nft-test: ## Run Position NFT Rust and TypeScript unit tests
+	@cargo test --manifest-path contracts/risk/position_NFT/Cargo.toml
+	@npx vitest run backend/src/lib/__tests__/position_NFT.test.ts
+
+position-nft-docs: ## Verify Position NFT documentation files exist
+	@test -s contracts/risk/position_NFT/README.md
+	@echo "Position NFT docs verified: contracts/risk/position_NFT/README.md"
+
+volatility-replay-check: ## Type-check Volatility Replay Rust crate and TypeScript module
+	@cargo clippy --manifest-path contracts/flashloan/volatility_replay/Cargo.toml --all-targets -- -D warnings
+	@npx tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext packages/stellarlend-math/volatility_replay.ts
+
+volatility-replay-test: ## Run Volatility Replay Rust and TypeScript unit tests
+	@cargo test --manifest-path contracts/flashloan/volatility_replay/Cargo.toml
+	@node --test packages/stellarlend-math/volatility_replay.test.ts
+
+volatility-replay-docs: ## Verify Volatility Replay documentation files exist
+	@test -s contracts/flashloan/volatility_replay/README.md
+	@test -s packages/stellarlend-math/README.md
+	@echo "Volatility Replay docs verified: contracts/flashloan/volatility_replay/README.md, packages/stellarlend-math/README.md"

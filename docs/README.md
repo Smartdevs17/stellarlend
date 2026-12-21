@@ -37,6 +37,7 @@ protocol terms and the fixed-point conventions used across these documents.
 - **[Lending Pool Position Health Simulation](../scripts/position-health-sim/README.md)** - Simulate market conditions against the contract's own health factor and liquidation threshold math: historical scenario replay, price shock grids, break-even collateral price, and a liquidation threshold sweep (Issue #1013). See [Developer Tooling](DEV_TOOLING.md) for usage.
 
 ## Modules and Features
+- **[Strategy-driven pause switch](../contracts/liquidation/pause_switch/README.md)** - Shared pause core with per-domain strategies, global pause cascade and oracle/liquidation bindings (Issue #1908)
 - **[Real-Time Price Feed with Anomaly Detection](REALTIME_PRICE_FEED.md)** - Production-ready oracle aggregation pipeline with Z-score/IQR/velocity anomaly detection, cross-feed correlation, TWAP smoothing, health monitoring, integration tests, and performance benchmarks
 - **[Transaction Simulation Cache](TRANSACTION_SIMULATION_CACHE.md)** - Short-lived cache of Soroban simulations for deposit/borrow/repay/withdraw estimates, with invalidation on submission
 - **[Offline Support and Push Notifications](OFFLINE_AND_PUSH_NOTIFICATIONS.md)** - Service worker caching for offline use and Web Push liquidation warnings

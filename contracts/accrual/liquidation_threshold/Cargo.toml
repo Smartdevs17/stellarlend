@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-liquidation-threshold"
+version = "0.1.0"
+edition = "2021"
+description = "no_std liquidation threshold guardrails with abuse-report intake"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]

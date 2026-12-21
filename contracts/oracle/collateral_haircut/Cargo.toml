@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-collateral-haircut"
+version = "0.1.0"
+edition = "2021"
+description = "no_std collateral haircut with an allow-listed oracle source set"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]

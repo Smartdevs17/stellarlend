@@ -136,6 +136,9 @@ use views::{
     get_user_position as view_user_position, UserPositionSummary,
 };
 
+#[cfg(feature = "liquidation_twin_test")]
+mod liquidation_twin_test;
+
 use withdraw::{
     emergency_withdraw as emergency_withdraw_logic,
     get_emergency_stats as get_emergency_stats_logic,

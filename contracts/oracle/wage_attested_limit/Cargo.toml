@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-wage-attested-limit"
+version = "0.1.0"
+edition = "2021"
+description = "no_std wage-attested borrow limit with attestation key rotation"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]

@@ -29,6 +29,13 @@ jobs:
           toolchain: stable
           components: rustfmt, clippy
 
+      - name: Validate auction TWAP window adapter
+        working-directory: .
+        run: |
+          cargo fmt --manifest-path contracts/auction/oracle_TWAP_window/Cargo.toml -- --check
+          cargo clippy --manifest-path contracts/auction/oracle_TWAP_window/Cargo.toml --all-targets -- -D warnings
+          cargo test --manifest-path contracts/auction/oracle_TWAP_window/Cargo.toml
+
       - name: Cache cargo registry & build
         uses: actions/cache@v4
         with:
@@ -353,10 +360,13 @@ jobs:
         run: npm run lint
 
       - name: Format check
-        run: npx prettier --check "src/**/*.ts" "tests/**/*.ts"
+        run: npx prettier --check "src/**/*.ts" "tests/**/*.ts" "../contracts/flashloan/oracle_TWAP_window.ts"
 
       - name: Type check
         run: npx tsc --noEmit
+
+      - name: Type check flash-loan TWAP adapter
+        run: npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution bundler --strict --skipLibCheck ../contracts/flashloan/oracle_TWAP_window.ts
 
       - name: Run tests
         run: npm test

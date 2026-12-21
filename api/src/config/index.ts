@@ -219,6 +219,12 @@ function buildConfig(): AppConfig {
       vapidSubject: process.env.VAPID_SUBJECT || '',
       ...(envOverrides.push || {}),
     },
+    features: {
+      vetoWindow: process.env.FEATURE_VETO_WINDOW === 'true',
+      attestationSigner: process.env.FEATURE_ATTESTATION_SIGNER === 'true',
+      liquidationCooldown: process.env.FEATURE_LIQUIDATION_COOLDOWN === 'true',
+      ...(envOverrides.features || {}),
+    },
   };
 
   assertValidConfig(cfg);

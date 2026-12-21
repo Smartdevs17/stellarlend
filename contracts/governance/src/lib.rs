@@ -81,6 +81,17 @@ impl GovernanceContract {
         timelock::get_action(&env, id)
     }
 
+    /// Set veto window duration in seconds.
+    pub fn set_veto_window(env: Env, caller: Address, window_secs: u64) {
+        Self::require_admin(&env, &caller);
+        timelock::set_veto_window(&env, window_secs);
+    }
+
+    /// Get the current veto window duration.
+    pub fn get_veto_window(env: Env) -> u64 {
+        timelock::get_veto_window(&env)
+    }
+
     /// Enable emergency governance fast-path for critical situations (#1455).
     /// The bypass auto-expires after `timelock::EMERGENCY_WINDOW_SECS`.
     pub fn enable_emergency_mode(env: Env, caller: Address) {

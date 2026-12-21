@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-volatility-replay"
+version = "0.1.0"
+edition = "2021"
+description = "no_std nonce-bound replay guard for auction volatility feed updates"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]

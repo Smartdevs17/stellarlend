@@ -1,0 +1,13 @@
+[package]
+name = "stellarlend-signed-intent-dispatcher"
+version = "0.1.0"
+edition = "2021"
+description = "no_std signed intent dispatcher with short-lived scoped tokens and an audit trail"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
