@@ -1,4 +1,4 @@
-//! Oracle adapter layer (issue #1762).
+//! Trait-based oracle adapter layer (issue #1915).
 //!
 //! The adapter is a trait around a price source. A source can be a registered
 //! Soroban contract ([`ContractPriceSource`]) or an in-memory mock, so callers
@@ -186,40 +186,46 @@ impl<P: PriceSource, F: PriceSource, T: AdapterTelemetry> OracleAdapter<P, F, T>
 
     /// Return the best available validated quote.
     pub fn latest(&self, env: &Env, asset: &Symbol) -> Result<PriceQuote, AdapterError> {
-        match self.primary.fetch(env, asset) {
+        let primary_result = self
+            .primary
+            .fetch(env, asset)
+            .and_then(|quote| self.validate(env, asset, &quote).map(|()| quote));
+        match primary_result {
             Ok(quote) => {
-                self.validate(env, &quote)?;
                 self.telemetry
                     .success(env, asset, &quote, SourceKind::Primary);
-                return Ok(quote);
+                Ok(quote)
             }
-            Err(reason) => {
-                self.telemetry.fallback(env, asset, &reason);
-                match self.fallback.as_ref() {
-                    Some(source) => match source.fetch(env, asset) {
-                        Ok(quote) => {
-                            self.validate(env, &quote)?;
-                            self.telemetry
-                                .success(env, asset, &quote, SourceKind::Fallback);
-                            return Ok(quote);
-                        }
-                        Err(reason) => {
-                            self.telemetry.failure(env, asset, &reason);
-                            return Err(reason);
-                        }
-                    },
-                    None => {
-                        self.telemetry.failure(env, asset, &reason);
-                        return Err(reason);
+            Err(primary_error) => {
+                let Some(fallback) = self.fallback.as_ref() else {
+                    self.telemetry.failure(env, asset, &primary_error);
+                    return Err(primary_error);
+                };
+
+                self.telemetry.fallback(env, asset, &primary_error);
+                match fallback
+                    .fetch(env, asset)
+                    .and_then(|quote| self.validate(env, asset, &quote).map(|()| quote))
+                {
+                    Ok(quote) => {
+                        self.telemetry
+                            .success(env, asset, &quote, SourceKind::Fallback);
+                        Ok(quote)
+                    }
+                    Err(fallback_error) => {
+                        self.telemetry.failure(env, asset, &fallback_error);
+                        Err(fallback_error)
                     }
                 }
             }
         }
     }
 
-    fn validate(&self, env: &Env, quote: &PriceQuote) -> Result<(), AdapterError> {
+    fn validate(&self, env: &Env, asset: &Symbol, quote: &PriceQuote) -> Result<(), AdapterError> {
         if quote.price <= 0
+            || quote.asset != *asset
             || quote.timestamp == 0
+            || quote.timestamp > env.ledger().timestamp()
             || quote.decimals > 18
             || quote.confidence > 10_000
         {
@@ -384,6 +390,71 @@ mod tests {
         );
         assert_eq!(success.get(), 0);
         assert_eq!(fallback.get(), 0);
+
+        let mut wrong_asset = StubSource::quote(100, 990);
+        wrong_asset.quote.as_mut().unwrap().asset = Symbol::new(&env, "USDC");
+        let adapter = OracleAdapter::new(wrong_asset, None::<StubSource>, NoopTelemetry);
+        assert_eq!(
+            adapter.latest(&env, &asset),
+            Err(AdapterError::InvalidQuote)
+        );
+
+        let adapter = OracleAdapter::new(
+            StubSource::quote(100, 1_001),
+            None::<StubSource>,
+            NoopTelemetry,
+        );
+        assert_eq!(
+            adapter.latest(&env, &asset),
+            Err(AdapterError::InvalidQuote)
+        );
+    }
+
+    #[test]
+    fn invalid_primary_quote_uses_validated_fallback() {
+        let env = env();
+        let asset = Symbol::new(&env, "XLM");
+        let (success, fallback, failure) = counters();
+        let telemetry = CountingTelemetry {
+            success: &success,
+            fallback: &fallback,
+            failure: &failure,
+        };
+        let adapter = OracleAdapter::new(
+            StubSource::quote(0, 990),
+            Some(StubSource::quote(200, 995)),
+            telemetry,
+        );
+
+        assert_eq!(adapter.latest(&env, &asset).unwrap().price, 200);
+        assert_eq!(fallback.get(), 1);
+        assert_eq!(success.get(), 1);
+        assert_eq!(failure.get(), 0);
+    }
+
+    #[test]
+    fn invalid_fallback_is_reported_as_failure() {
+        let env = env();
+        let asset = Symbol::new(&env, "XLM");
+        let (success, fallback, failure) = counters();
+        let telemetry = CountingTelemetry {
+            success: &success,
+            fallback: &fallback,
+            failure: &failure,
+        };
+        let adapter = OracleAdapter::new(
+            StubSource::failing(),
+            Some(StubSource::quote(0, 995)),
+            telemetry,
+        );
+
+        assert_eq!(
+            adapter.latest(&env, &asset),
+            Err(AdapterError::InvalidQuote)
+        );
+        assert_eq!(fallback.get(), 1);
+        assert_eq!(success.get(), 0);
+        assert_eq!(failure.get(), 1);
     }
 
     #[test]
