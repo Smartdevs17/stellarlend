@@ -652,6 +652,33 @@ Key security scenarios tested:
 6. ✅ Arithmetic overflow is prevented
 7. ✅ User funds are never accessible
 
+### Governance Module and Persistence Boundary (#1907)
+
+The protocol-level behaviour above is implemented by the governance-owned
+module `contracts/governance/reserve_factor` (Rust crate plus a TypeScript
+mirror). Its domain core keeps the split and the admin guardrails pure, while
+every surviving value crosses one persistence boundary (`ReserveFactorStore`):
+the governor loads the persisted state before it decides, writes the new state
+plus one append-only journal record per accepted update, reloads the factor
+from the store for every interest split, replays a retried update id
+idempotently, refuses conflicting retries, and cross-checks the persisted state
+against the journal (`verifyPersistence`) so a drifted store is reported
+instead of silently mis-splitting interest. See
+`contracts/governance/reserve_factor/README.md` for the full contract.
+
+### Module Validation
+
+```bash
+# Rust domain core, boundary governor and journal tests
+cargo test --manifest-path contracts/governance/reserve_factor/Cargo.toml
+# TypeScript mirror tests plus the deterministic fuzz harness
+npx vitest run contracts/governance/reserve_factor/index.test.ts \
+  fuzz/reserve_factor.test.ts
+```
+
+`make reserve-factor-check`, `make reserve-factor-test` and
+`make reserve-factor-docs` wrap the same commands.
+
 ---
 
 ## Best Practices

@@ -2,7 +2,7 @@
 name = "stellarlend-reserve-factor"
 version = "0.1.0"
 edition = "2021"
-description = "no_std protocol reserve factor administration, interest splitting, and CI validation"
+description = "no_std governance-owned reserve factor with a persistence boundary"
 license = "MIT"
 
 [workspace]
