@@ -16,7 +16,7 @@ export interface AdminRedemptionQueueOptions {
   readonly onEvent?: (event: AdminRedemptionQueueEvent) => void;
 }
 export type AdminRedemptionQueueEvent = RedemptionQueueEvent
-  | { readonly type: 'admin_action'; readonly action: 'enqueue' | 'deliver'; readonly actor: string; readonly redemptionId: string };
+  | { readonly type: 'admin_action'; readonly action: 'enqueue' | 'deliver' | 'get' | 'list'; readonly actor: string; readonly redemptionId?: string };
 
 export class AdminRedemptionQueueController {
   private readonly operators: ReadonlySet<string>;
@@ -52,8 +52,18 @@ export class AdminRedemptionQueueController {
     this.emit({ type: 'admin_action', action: 'deliver', actor, redemptionId: id });
     return this.queue.deliver(id, nowSeconds, adapter);
   }
-  get(id: string): Promise<RedemptionRecord | undefined> { return this.queue.get(id); }
-  list(): Promise<readonly RedemptionRecord[]> { return this.queue.list(); }
+  async get(actor: string, id: string): Promise<RedemptionRecord | undefined> {
+    this.authorize(actor);
+    const record = await this.queue.get(id);
+    this.emit({ type: 'admin_action', action: 'get', actor, redemptionId: id });
+    return record;
+  }
+  async list(actor: string): Promise<readonly RedemptionRecord[]> {
+    this.authorize(actor);
+    const records = await this.queue.list();
+    this.emit({ type: 'admin_action', action: 'list', actor });
+    return records;
+  }
 
   private authorize(actor: string): void {
     if (typeof actor !== 'string' || !this.operators.has(actor)) {
