@@ -42,6 +42,20 @@ describe('idempotent redemption queue (#1904)', () => {
     expect(await queue.list()).toHaveLength(1);
   });
 
+  it('normalizes idempotency lookup failures as STORE_FAILED', async () => {
+    const backing = new InMemoryRedemptionQueueStore();
+    const store = {
+      get: (id: string) => backing.get(id),
+      findByIdempotencyKey: async () => { throw new Error('database unavailable'); },
+      create: (record: RedemptionRecord) => backing.create(record),
+      update: (record: RedemptionRecord) => backing.update(record),
+      list: () => backing.list(),
+    };
+    const queue = new RedemptionQueue({ store });
+
+    await expect(queue.enqueue(request())).rejects.toMatchObject({ code: 'STORE_FAILED' });
+  });
+
   it('handles a concurrent create race without duplicating a redemption', async () => {
     const backing = new InMemoryRedemptionQueueStore();
     let firstCreate = true;
