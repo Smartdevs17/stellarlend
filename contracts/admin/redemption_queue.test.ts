@@ -18,13 +18,7 @@ describe('admin redemption queue controller (#1904)', () => {
       onEvent: (event) => events.push(event),
     });
 
-    try {
-      await controller.enqueue('outsider', input);
-      throw new Error('expected unauthorized admin action to fail');
-    } catch (error) {
-      expect(error).toBeInstanceOf(RedemptionQueueError);
-      expect((error as RedemptionQueueError).code).toBe('UNAUTHORIZED');
-    }
+    await expect(controller.enqueue('outsider', input)).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
     const queued = await controller.enqueue('admin-1', input);
     const deliver = vi.fn(async () => 'tx-123');
     const completed = await controller.deliver('admin-1', queued.id, 530, deliver);
@@ -42,6 +36,31 @@ describe('admin redemption queue controller (#1904)', () => {
       action: 'deliver',
       actor: 'admin-1',
       redemptionId: queued.id,
+    });
+  });
+
+  it('authorizes and audits queue reads', async () => {
+    const events: unknown[] = [];
+    const controller = new AdminRedemptionQueueController({
+      operators: ['admin-1'],
+      onEvent: (event) => events.push(event),
+    });
+    const queued = await controller.enqueue('admin-1', input);
+
+    await expect(controller.get('outsider', queued.id)).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    await expect(controller.list('outsider')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    await expect(controller.get('admin-1', queued.id)).resolves.toEqual(queued);
+    await expect(controller.list('admin-1')).resolves.toEqual([queued]);
+    expect(events).toContainEqual({
+      type: 'admin_action',
+      action: 'get',
+      actor: 'admin-1',
+      redemptionId: queued.id,
+    });
+    expect(events).toContainEqual({
+      type: 'admin_action',
+      action: 'list',
+      actor: 'admin-1',
     });
   });
 
