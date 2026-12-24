@@ -182,7 +182,12 @@ export class RedemptionQueue {
   async enqueue(input: EnqueueRedemptionInput): Promise<RedemptionRecord> {
     try {
       this.validateInput(input);
-      const existing = await this.store.findByIdempotencyKey(input.idempotencyKey);
+      let existing: RedemptionRecord | undefined;
+      try {
+        existing = await this.store.findByIdempotencyKey(input.idempotencyKey);
+      } catch (error) {
+        throw new RedemptionQueueError('STORE_FAILED', 'could not check redemption idempotency key', error);
+      }
       if (existing) {
         if (!sameRequest(existing, input)) throw new RedemptionQueueError('IDEMPOTENCY_CONFLICT', 'idempotency key was already used with a different redemption request');
         return existing;
@@ -196,7 +201,12 @@ export class RedemptionQueue {
       try {
         await this.store.create(record);
       } catch (error) {
-        const raced = await this.store.findByIdempotencyKey(input.idempotencyKey);
+        let raced: RedemptionRecord | undefined;
+        try {
+          raced = await this.store.findByIdempotencyKey(input.idempotencyKey);
+        } catch (lookupError) {
+          throw new RedemptionQueueError('STORE_FAILED', 'could not verify redemption after a persistence conflict', lookupError);
+        }
         if (raced) {
           if (sameRequest(raced, input)) return raced;
           throw new RedemptionQueueError('IDEMPOTENCY_CONFLICT', 'idempotency key was concurrently used with a different redemption request');
