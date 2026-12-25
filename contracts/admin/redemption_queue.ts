@@ -39,7 +39,12 @@ export class AdminRedemptionQueueController {
     this.queue = new RedemptionQueue({ store: options.store, onEvent: (event) => this.emit(event) });
   }
 
-  get metrics(): RedemptionQueueMetrics { return this.queue.metrics; }
+  getMetrics(actor: string): RedemptionQueueMetrics {
+    this.authorize(actor);
+    const metrics = this.queue.metrics;
+    this.emit({ type: 'admin_action', action: 'metrics', actor });
+    return metrics;
+  }
 
   async enqueue(actor: string, input: EnqueueRedemptionInput): Promise<RedemptionRecord> {
     this.authorize(actor);
