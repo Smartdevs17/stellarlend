@@ -7,7 +7,7 @@
 export type RedemptionStatus = 'queued' | 'delivered';
 export type RedemptionQueueErrorCode =
   | 'INVALID_INPUT' | 'IDEMPOTENCY_CONFLICT' | 'NOT_FOUND'
-  | 'COOLDOWN_NOT_MET' | 'DELIVERY_FAILED' | 'STORE_FAILED' | 'UNAUTHORIZED';
+  | 'COOLDOWN_NOT_MET' | 'DELIVERY_FAILED' | 'DELIVERY_IN_PROGRESS' | 'STORE_FAILED' | 'UNAUTHORIZED';
 
 export class RedemptionQueueError extends Error {
   constructor(public readonly code: RedemptionQueueErrorCode, message: string, public readonly cause?: unknown) {
@@ -286,7 +286,11 @@ export class RedemptionQueue {
     } catch (error) {
       throw new RedemptionQueueError('STORE_FAILED', 'could not claim redemption delivery ownership', error);
     }
-    if (!claimed) throw new RedemptionQueueError('DELIVERY_FAILED', 'redemption delivery is already being processed by another worker');
+    if (!claimed) {
+      const busy = new RedemptionQueueError('DELIVERY_IN_PROGRESS', 'redemption delivery is already being processed by another worker');
+      this.reject(id, busy);
+      throw busy;
+    }
     try {
       return await this.performDelivery(id, nowSeconds, deliver);
     } finally {
