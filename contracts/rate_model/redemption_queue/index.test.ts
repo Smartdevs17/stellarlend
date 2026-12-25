@@ -95,7 +95,8 @@ describe('idempotent redemption queue (#1904)', () => {
         await backing.update(record);
       },
     };
-    const queue = new RedemptionQueue({ store });
+    const events: RedemptionQueueEvent[] = [];
+    const queue = new RedemptionQueue({ store, onEvent: (event) => events.push(event) });
     await queue.enqueue(request());
     const adapter = vi.fn(async (_record: RedemptionRecord, key: string) => `receipt:${key}`);
 
@@ -103,6 +104,8 @@ describe('idempotent redemption queue (#1904)', () => {
       code: 'STORE_FAILED',
     });
     expect((await backing.get('redeem-001'))?.status).toBe('queued');
+    expect(queue.metrics.deliveryFailures).toBe(0);
+    expect(events.map((event) => event.type)).not.toContain('delivery_failed');
 
     failCompletionWrite = false;
     const retried = await queue.deliver('redeem-001', 1_061, adapter);
