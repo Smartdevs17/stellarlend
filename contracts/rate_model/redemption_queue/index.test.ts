@@ -175,7 +175,7 @@ describe('idempotent redemption queue (#1904)', () => {
     });
     const active = first.deliver('redeem-001', 1_060, adapter);
     await entered;
-    await expect(second.deliver('redeem-001', 1_060, adapter)).rejects.toMatchObject({ code: 'DELIVERY_FAILED' });
+    await expect(second.deliver('redeem-001', 1_060, adapter)).rejects.toMatchObject({ code: 'DELIVERY_IN_PROGRESS' });
     release('receipt');
     await active;
     expect(adapter).toHaveBeenCalledTimes(1);
