@@ -24,7 +24,8 @@ is intended only for tests and local use. `RedisRedemptionQueueStore` provides
 persistent record storage and uses a Redis Lua script to atomically create a
 record and reserve its idempotency key across processes. It accepts an
 ioredis-compatible client, so the application must inject its configured Redis
-client when constructing the queue.
+client when constructing the queue. Its keys share a Redis Cluster hash tag so
+the multi-key Lua create operation remains in one hash slot.
 
 Redis persistence, replication, backup, and failover settings must be chosen
 for the deployment's durability requirements. Redis delivery claims use an
