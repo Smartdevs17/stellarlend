@@ -16,7 +16,7 @@ export interface AdminRedemptionQueueOptions {
   readonly onEvent?: (event: AdminRedemptionQueueEvent) => void;
 }
 export type AdminRedemptionQueueEvent = RedemptionQueueEvent
-  | { readonly type: 'admin_action'; readonly action: 'enqueue' | 'deliver' | 'get' | 'list'; readonly actor: string; readonly redemptionId?: string };
+  | { readonly type: 'admin_action'; readonly action: 'enqueue' | 'deliver' | 'get' | 'list' | 'metrics'; readonly actor: string; readonly redemptionId?: string };
 
 export class AdminRedemptionQueueController {
   private readonly operators: ReadonlySet<string>;
