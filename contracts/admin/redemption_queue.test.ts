@@ -51,6 +51,15 @@ describe('admin redemption queue controller (#1904)', () => {
     await expect(controller.list('outsider')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
     await expect(controller.get('admin-1', queued.id)).resolves.toEqual(queued);
     await expect(controller.list('admin-1')).resolves.toEqual([queued]);
+    await expect(controller.getMetrics('outsider')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    await expect(controller.getMetrics('admin-1')).resolves.toEqual({
+      queued: 1, delivered: 0, deliveryAttempts: 0, deliveryFailures: 0, rejected: 1,
+    });
+    expect(events).toContainEqual({
+      type: 'admin_action',
+      action: 'metrics',
+      actor: 'admin-1',
+    });
     expect(events).toContainEqual({
       type: 'admin_action',
       action: 'get',
