@@ -299,7 +299,7 @@ describe('idempotent redemption queue (#1904)', () => {
     expect((await restarted.get('redeem-001'))?.amount).toBe(5000n);
     expect(await restarted.list()).toHaveLength(1);
     expect(multiKeyScriptKeys).toHaveLength(1);
-    expect(new Set(multiKeyScriptKeys[0].map((key) => key.match(/\\{([^}]+)\\}/)?.[1])))
+    expect(new Set(multiKeyScriptKeys[0].map((key) => key.match(/\{([^}]+)\}/)?.[1])))
       .toEqual(new Set(['redemption-queue']));
   });
 
