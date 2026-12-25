@@ -121,10 +121,13 @@ export class RedisRedemptionQueueStore implements RedemptionQueueStore {
     if (!prefix || prefix.includes('*')) throw new Error('a non-empty Redis key prefix is required');
   }
 
-  private recordKey(id: string): string { return `${this.prefix}:record:${id}`; }
-  private idempotencyKey(key: string): string { return `${this.prefix}:idempotency:${key}`; }
-  private indexKey(): string { return `${this.prefix}:records`; }
-  private deliveryLockKey(id: string): string { return `${this.prefix}:delivery-lock:${id}`; }
+  // All script keys share a Redis Cluster hash tag so multi-key Lua scripts
+  // execute atomically even when the client is connected to a clustered Redis.
+  private keyspace(): string { return `${this.prefix}:{redemption-queue}`; }
+  private recordKey(id: string): string { return `${this.keyspace()}:record:${id}`; }
+  private idempotencyKey(key: string): string { return `${this.keyspace()}:idempotency:${key}`; }
+  private indexKey(): string { return `${this.keyspace()}:records`; }
+  private deliveryLockKey(id: string): string { return `${this.keyspace()}:delivery-lock:${id}`; }
 
   async get(id: string): Promise<RedemptionRecord | undefined> {
     return this.decode(await this.redis.get(this.recordKey(id)));
