@@ -46,11 +46,14 @@ export interface RedemptionQueueStore {
   create(record: RedemptionRecord): Promise<void>;
   update(record: RedemptionRecord): Promise<void>;
   list(): Promise<readonly RedemptionRecord[]>;
+  claimDelivery(id: string, token: string, leaseMs: number): Promise<boolean>;
+  releaseDelivery(id: string, token: string): Promise<void>;
 }
 
 export class InMemoryRedemptionQueueStore implements RedemptionQueueStore {
   private readonly records = new Map<string, RedemptionRecord>();
   private readonly keys = new Map<string, string>();
+  private readonly deliveryLeases = new Map<string, { token: string; expiresAt: number }>();
 
   async get(id: string): Promise<RedemptionRecord | undefined> { return this.records.get(id); }
   async findByIdempotencyKey(key: string): Promise<RedemptionRecord | undefined> {
@@ -67,6 +70,15 @@ export class InMemoryRedemptionQueueStore implements RedemptionQueueStore {
     this.records.set(record.id, Object.freeze({ ...record }));
   }
   async list(): Promise<readonly RedemptionRecord[]> { return Object.freeze([...this.records.values()]); }
+  async claimDelivery(id: string, token: string, leaseMs: number): Promise<boolean> {
+    const current = this.deliveryLeases.get(id);
+    if (current && current.expiresAt > Date.now()) return false;
+    this.deliveryLeases.set(id, { token, expiresAt: Date.now() + leaseMs });
+    return true;
+  }
+  async releaseDelivery(id: string, token: string): Promise<void> {
+    if (this.deliveryLeases.get(id)?.token === token) this.deliveryLeases.delete(id);
+  }
 }
 
 /** Minimal ioredis-compatible surface; avoids coupling contract code to a package import. */
@@ -90,6 +102,14 @@ if redis.call('EXISTS', KEYS[1]) == 0 then return 0 end
 redis.call('SET', KEYS[1], ARGV[1])
 return 1
 `;
+const CLAIM_DELIVERY_SCRIPT = `
+if redis.call('SET', KEYS[1], ARGV[1], 'NX', 'PX', ARGV[2]) then return 1 end
+return 0
+`;
+const RELEASE_DELIVERY_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end
+return 0
+`;
 
 /**
  * Redis-backed durable store. Redis Lua scripts make idempotency-key creation
@@ -104,6 +124,7 @@ export class RedisRedemptionQueueStore implements RedemptionQueueStore {
   private recordKey(id: string): string { return `${this.prefix}:record:${id}`; }
   private idempotencyKey(key: string): string { return `${this.prefix}:idempotency:${key}`; }
   private indexKey(): string { return `${this.prefix}:records`; }
+  private deliveryLockKey(id: string): string { return `${this.prefix}:delivery-lock:${id}`; }
 
   async get(id: string): Promise<RedemptionRecord | undefined> {
     return this.decode(await this.redis.get(this.recordKey(id)));
@@ -129,6 +150,13 @@ export class RedisRedemptionQueueStore implements RedemptionQueueStore {
     const ids = await this.redis.smembers(this.indexKey());
     const records = await Promise.all(ids.map((id) => this.get(id)));
     return Object.freeze(records.filter((record): record is RedemptionRecord => record !== undefined));
+  }
+  async claimDelivery(id: string, token: string, leaseMs: number): Promise<boolean> {
+    const result = await this.redis.eval(CLAIM_DELIVERY_SCRIPT, 1, this.deliveryLockKey(id), token, String(leaseMs));
+    return Number(result) === 1;
+  }
+  async releaseDelivery(id: string, token: string): Promise<void> {
+    await this.redis.eval(RELEASE_DELIVERY_SCRIPT, 1, this.deliveryLockKey(id), token);
   }
   private encode(record: RedemptionRecord): string {
     return JSON.stringify({ ...record, amount: record.amount.toString() });
@@ -157,6 +185,8 @@ export interface RedemptionQueueMetrics {
 export interface RedemptionQueueOptions {
   readonly store?: RedemptionQueueStore;
   readonly onEvent?: (event: RedemptionQueueEvent) => void;
+  /** Must exceed the normal maximum provider call duration. Defaults to 60 seconds. */
+  readonly deliveryLeaseMs?: number;
 }
 export type RedemptionDelivery = (record: RedemptionRecord, idempotencyKey: string) => Promise<string | void>;
 
@@ -170,12 +200,17 @@ function sameRequest(record: RedemptionRecord, input: EnqueueRedemptionInput): b
 export class RedemptionQueue {
   private readonly store: RedemptionQueueStore;
   private readonly onEvent?: (event: RedemptionQueueEvent) => void;
+  private readonly deliveryLeaseMs: number;
   private readonly inFlight = new Map<string, Promise<RedemptionRecord>>();
   private readonly counters = { queued: 0, delivered: 0, deliveryAttempts: 0, deliveryFailures: 0, rejected: 0 };
 
   constructor(options: RedemptionQueueOptions = {}) {
     this.store = options.store ?? new InMemoryRedemptionQueueStore();
     this.onEvent = options.onEvent;
+    this.deliveryLeaseMs = options.deliveryLeaseMs ?? 60_000;
+    if (!Number.isSafeInteger(this.deliveryLeaseMs) || this.deliveryLeaseMs < 1_000) {
+      throw new RedemptionQueueError('INVALID_INPUT', 'deliveryLeaseMs must be a safe integer of at least 1000ms');
+    }
   }
   get metrics(): RedemptionQueueMetrics { return Object.freeze({ ...this.counters }); }
 
@@ -235,12 +270,32 @@ export class RedemptionQueue {
     const active = this.inFlight.get(id);
     if (active) return active;
     // Register before any store I/O so concurrent calls in this process coalesce.
-    const operation = Promise.resolve().then(() => this.performDelivery(id, nowSeconds, deliver));
+    const operation = Promise.resolve().then(() => this.performDeliveryWithLease(id, nowSeconds, deliver));
     this.inFlight.set(id, operation);
     void operation.finally(() => {
       if (this.inFlight.get(id) === operation) this.inFlight.delete(id);
     }).catch(() => undefined);
     return operation;
+  }
+
+  private async performDeliveryWithLease(id: string, nowSeconds: number, deliver: RedemptionDelivery): Promise<RedemptionRecord> {
+    const token = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+    let claimed: boolean;
+    try {
+      claimed = await this.store.claimDelivery(id, token, this.deliveryLeaseMs);
+    } catch (error) {
+      throw new RedemptionQueueError('STORE_FAILED', 'could not claim redemption delivery ownership', error);
+    }
+    if (!claimed) throw new RedemptionQueueError('DELIVERY_FAILED', 'redemption delivery is already being processed by another worker');
+    try {
+      return await this.performDelivery(id, nowSeconds, deliver);
+    } finally {
+      try { await this.store.releaseDelivery(id, token); }
+      catch (error) {
+        // Lease expiry is the recovery path if a best-effort release fails.
+        this.emit({ type: 'rejected', idempotencyKey: id, code: 'STORE_FAILED' });
+      }
+    }
   }
 
   private async performDelivery(id: string, nowSeconds: number, deliver: RedemptionDelivery): Promise<RedemptionRecord> {
