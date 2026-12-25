@@ -151,6 +151,16 @@ describe('idempotent redemption queue (#1904)', () => {
     expect(queue.metrics.delivered).toBe(1);
   });
 
+  it('uses token-safe lease ownership and releases claims after completion', async () => {
+    const store = new InMemoryRedemptionQueueStore();
+    expect(await store.claimDelivery('redeem-001', 'worker-a', 5_000)).toBe(true);
+    expect(await store.claimDelivery('redeem-001', 'worker-b', 5_000)).toBe(false);
+    await store.releaseDelivery('redeem-001', 'worker-b');
+    expect(await store.claimDelivery('redeem-001', 'worker-b', 5_000)).toBe(false);
+    await store.releaseDelivery('redeem-001', 'worker-a');
+    expect(await store.claimDelivery('redeem-001', 'worker-b', 5_000)).toBe(true);
+  });
+
   it('prevents separate queue instances sharing a store from delivering concurrently', async () => {
     const store = new InMemoryRedemptionQueueStore();
     const first = new RedemptionQueue({ store });
