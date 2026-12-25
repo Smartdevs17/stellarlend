@@ -284,6 +284,11 @@ describe('idempotent redemption queue (#1904)', () => {
       },
     };
     const store = new RedisRedemptionQueueStore(redis, 'test:queue');
+    expect(await store.claimDelivery('lease-test', 'worker-a', 5_000)).toBe(true);
+    expect(await store.claimDelivery('lease-test', 'worker-b', 5_000)).toBe(false);
+    await store.releaseDelivery('lease-test', 'worker-a');
+    expect(await store.claimDelivery('lease-test', 'worker-b', 5_000)).toBe(true);
+    await store.releaseDelivery('lease-test', 'worker-b');
     const queue = new RedemptionQueue({ store });
     const created = await queue.enqueue(request());
     const restarted = new RedemptionQueue({ store });
