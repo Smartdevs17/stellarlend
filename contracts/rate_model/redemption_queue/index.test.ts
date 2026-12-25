@@ -252,10 +252,12 @@ describe('idempotent redemption queue (#1904)', () => {
   it('persists bigint records and idempotency mappings through the Redis adapter', async () => {
     const values = new Map<string, string>();
     const sets = new Map<string, Set<string>>();
+    const multiKeyScriptKeys: string[][] = [];
     const redis = {
       get: async (key: string) => values.get(key) ?? null,
       smembers: async (key: string) => [...(sets.get(key) ?? [])],
       eval: async (script: string, numberOfKeys: number, ...args: string[]) => {
+        if (numberOfKeys > 1) multiKeyScriptKeys.push(args.slice(0, numberOfKeys));
         if (script.includes("'NX'")) {
           const [lockKey, token] = args;
           if (values.has(lockKey)) return 0;
@@ -296,6 +298,9 @@ describe('idempotent redemption queue (#1904)', () => {
     expect(await restarted.enqueue(request({ nowSeconds: 1_020 }))).toEqual(created);
     expect((await restarted.get('redeem-001'))?.amount).toBe(5000n);
     expect(await restarted.list()).toHaveLength(1);
+    expect(multiKeyScriptKeys).toHaveLength(1);
+    expect(new Set(multiKeyScriptKeys[0].map((key) => key.match(/\\{([^}]+)\\}/)?.[1])))
+      .toEqual(new Set(['redemption-queue']));
   });
 
   it('isolates observability hook failures', async () => {
