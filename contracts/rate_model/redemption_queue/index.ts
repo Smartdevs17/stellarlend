@@ -260,25 +260,29 @@ export class RedemptionQueue {
     }
     this.counters.deliveryAttempts += 1;
     this.emit({ type: 'delivery_started', id, attempt, at: nowSeconds });
+    let receipt: string | void;
     try {
-      const receipt = await deliver(started, started.idempotencyKey);
-      const completed: RedemptionRecord = Object.freeze({
-        ...started, status: 'delivered', deliveredAt: nowSeconds,
-        ...(receipt !== undefined ? { receipt } : {}),
-      });
-      try { await this.store.update(completed); }
-      catch (error) {
-        throw new RedemptionQueueError('STORE_FAILED', 'delivery completed but its result could not be persisted; retry with the same idempotency key', error);
-      }
-      this.counters.delivered += 1;
-      this.emit({ type: 'delivered', id, at: nowSeconds });
-      return completed;
+      receipt = await deliver(started, started.idempotencyKey);
     } catch (error) {
       this.counters.deliveryFailures += 1;
       this.emit({ type: 'delivery_failed', id, attempt, at: nowSeconds });
-      if (error instanceof RedemptionQueueError && error.code === 'STORE_FAILED') throw error;
       throw new RedemptionQueueError('DELIVERY_FAILED', `redemption delivery failed: ${error instanceof Error ? error.message : String(error)}`, error);
     }
+
+    const completed: RedemptionRecord = Object.freeze({
+      ...started, status: 'delivered', deliveredAt: nowSeconds,
+      ...(receipt !== undefined ? { receipt } : {}),
+    });
+    try {
+      await this.store.update(completed);
+    } catch (error) {
+      // The provider succeeded; this is a persistence failure, not a delivery failure.
+      // Retrying must use the same stable idempotency key.
+      throw new RedemptionQueueError('STORE_FAILED', 'delivery completed but its result could not be persisted; retry with the same idempotency key', error);
+    }
+    this.counters.delivered += 1;
+    this.emit({ type: 'delivered', id, at: nowSeconds });
+    return completed;
   }
 
   private async requireRecord(id: string): Promise<RedemptionRecord> {
