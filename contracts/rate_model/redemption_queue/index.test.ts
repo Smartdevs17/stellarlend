@@ -50,6 +50,8 @@ describe('idempotent redemption queue (#1904)', () => {
       create: (record: RedemptionRecord) => backing.create(record),
       update: (record: RedemptionRecord) => backing.update(record),
       list: () => backing.list(),
+      claimDelivery: (id: string, token: string, leaseMs: number) => backing.claimDelivery(id, token, leaseMs),
+      releaseDelivery: (id: string, token: string) => backing.releaseDelivery(id, token),
     };
     const queue = new RedemptionQueue({ store });
 
@@ -64,6 +66,8 @@ describe('idempotent redemption queue (#1904)', () => {
       findByIdempotencyKey: (key: string) => backing.findByIdempotencyKey(key),
       list: () => backing.list(),
       update: (record: RedemptionRecord) => backing.update(record),
+      claimDelivery: (id: string, token: string, leaseMs: number) => backing.claimDelivery(id, token, leaseMs),
+      releaseDelivery: (id: string, token: string) => backing.releaseDelivery(id, token),
       create: async (record: RedemptionRecord) => {
         if (firstCreate) {
           firstCreate = false;
@@ -88,6 +92,8 @@ describe('idempotent redemption queue (#1904)', () => {
       findByIdempotencyKey: (key: string) => backing.findByIdempotencyKey(key),
       create: async (record: RedemptionRecord) => backing.create(record),
       list: () => backing.list(),
+      claimDelivery: (id: string, token: string, leaseMs: number) => backing.claimDelivery(id, token, leaseMs),
+      releaseDelivery: (id: string, token: string) => backing.releaseDelivery(id, token),
       update: async (record: RedemptionRecord) => {
         if (record.status === 'delivered' && failCompletionWrite) {
           throw new Error('database temporarily unavailable');
@@ -143,6 +149,26 @@ describe('idempotent redemption queue (#1904)', () => {
     expect(deliver).toHaveBeenCalledTimes(1);
     expect(events.map((event) => event.type)).toEqual(['queued', 'delivery_started', 'delivered']);
     expect(queue.metrics.delivered).toBe(1);
+  });
+
+  it('prevents separate queue instances sharing a store from delivering concurrently', async () => {
+    const store = new InMemoryRedemptionQueueStore();
+    const first = new RedemptionQueue({ store });
+    const second = new RedemptionQueue({ store });
+    await first.enqueue(request());
+    let release!: (value: string) => void;
+    let started!: () => void;
+    const entered = new Promise<void>((resolve) => { started = resolve; });
+    const adapter = vi.fn(() => {
+      started();
+      return new Promise<string>((resolve) => { release = resolve; });
+    });
+    const active = first.deliver('redeem-001', 1_060, adapter);
+    await entered;
+    await expect(second.deliver('redeem-001', 1_060, adapter)).rejects.toMatchObject({ code: 'DELIVERY_FAILED' });
+    release('receipt');
+    await active;
+    expect(adapter).toHaveBeenCalledTimes(1);
   });
 
   it('coalesces concurrent deliveries into one downstream call', async () => {
@@ -219,7 +245,18 @@ describe('idempotent redemption queue (#1904)', () => {
     const redis = {
       get: async (key: string) => values.get(key) ?? null,
       smembers: async (key: string) => [...(sets.get(key) ?? [])],
-      eval: async (_script: string, numberOfKeys: number, ...args: string[]) => {
+      eval: async (script: string, numberOfKeys: number, ...args: string[]) => {
+        if (script.includes("'NX'")) {
+          const [lockKey, token] = args;
+          if (values.has(lockKey)) return 0;
+          values.set(lockKey, token);
+          return 1;
+        }
+        if (script.includes("redis.call('GET'")) {
+          const [lockKey, token] = args;
+          if (values.get(lockKey) === token) { values.delete(lockKey); return 1; }
+          return 0;
+        }
         if (numberOfKeys === 3) {
           const [recordKey, idempotencyKey, indexKey, encoded, id] = args;
           if (values.has(recordKey) || values.has(idempotencyKey)) return 0;
