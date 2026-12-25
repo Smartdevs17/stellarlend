@@ -13,6 +13,7 @@ operator allow-list and admin action events.
 - Delivery is blocked until the cooldown expires.
 - Successful delivery is persisted and subsequent calls return that result.
 - Concurrent delivery calls in one process share one in-flight operation.
+- Store-level delivery leases prevent separate queue instances/workers from claiming the same redemption concurrently while the lease is valid. The default lease is 60 seconds and can be configured with `deliveryLeaseMs`.
 - Failed delivery remains retryable and reuses the same stable key.
 - Events and counters expose queue activity; observer failures are isolated.
 
@@ -26,12 +27,14 @@ ioredis-compatible client, so the application must inject its configured Redis
 client when constructing the queue.
 
 Redis persistence, replication, backup, and failover settings must be chosen
-for the deployment's durability requirements. The queue currently coalesces
-concurrent delivery calls within one process; the Redis store's atomic create
-does not itself provide a distributed delivery lease. A multi-worker
-deployment must coordinate delivery ownership and use a downstream adapter
-that durably deduplicates the supplied idempotency key. The queue does not
-claim distributed exactly-once delivery by itself.
+for the deployment's durability requirements. Redis delivery claims use an
+atomic `SET NX PX` operation and token-checked release; the in-memory store
+implements the same lease contract for tests and local use. Choose a lease
+longer than the provider's normal maximum call duration. If a worker crashes,
+the lease expires and another worker can retry. If a worker stalls beyond the
+lease, overlapping attempts remain possible, so the downstream adapter must
+also durably deduplicate the supplied stable idempotency key. A lease is not a
+distributed exactly-once guarantee.
 
 If a downstream side effect succeeds but persisting the completed record fails,
 retrying must use the same idempotency key so the provider can return the
