@@ -75,6 +75,28 @@ for await (const { event, meta } of stream) {
 - `createWebSocketTransport({ url, createWebSocket?, maxFrameBytes? })` — works with Node `ws` (`on`/`off`) or browser `WebSocket` (`addEventListener`/`removeEventListener`).
 - `createInMemoryTransport(eventStreamService)` — bridges directly to `EventStreamService.subscribe(...)` without HTTP/JSON overhead when co-located.
 
+## Job manifests
+
+The SDK ships self-contained job manifests for recurring keeper tasks. Each manifest exposes a single async function; workers import and schedule it.
+
+### lender_yield_history
+
+```ts
+import {
+  runLenderYieldHistoryJob,
+  createMockYieldHistoryBinding,
+  type YieldHistoryBinding,
+} from '@stellarlend/keeper-sdk/lender_yield_history';
+```
+
+`runLenderYieldHistoryJob(pool, binding)` fetches a signed yield-history payload, verifies the Ed25519 signature and all structural constraints, then commits the snapshot to a `YieldHistoryStore`. The `binding` interface accepts injectable HTTP client, public key, store, clock, and observability sinks (log, metric, trace).
+
+Observability sinks receive only outcome codes—never payload data—so they are safe to route to logs or metrics without redaction.
+
+For tests and dry runs, `createMockYieldHistoryBinding(publicKey, options)` provides an in-memory store with helpers for injecting fetch or commit failures.
+
+See `contracts/accrual/lender_yield_history/README.md` for wire format details and rollback instructions.
+
 ## Validation
 
 ```bash
