@@ -8,7 +8,7 @@
 
 # Runs TypeScript tooling without a build step (Node >= 22.18).
 TS_NODE := node --no-warnings --experimental-strip-types
-.PHONY: help dev fmt check lint test ci devnet local-net local-net-down clean position-nft-check position-nft-test position-nft-docs volatility-replay-check volatility-replay-test volatility-replay-docs
+.PHONY: help dev fmt check lint test ci devnet local-net local-net-down clean position-nft-check position-nft-test position-nft-docs volatility-replay-check volatility-replay-test volatility-replay-docs reserve-factor-check reserve-factor-test reserve-factor-docs
 
 help: ## List available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-18s %s\n", $$1, $$2}'
@@ -81,3 +81,13 @@ volatility-replay-docs: ## Verify Volatility Replay documentation files exist
 	@test -s contracts/flashloan/volatility_replay/README.md
 	@test -s packages/stellarlend-math/README.md
 	@echo "Volatility Replay docs verified: contracts/flashloan/volatility_replay/README.md, packages/stellarlend-math/README.md"
+reserve-factor-check: ## Type-check the governance reserve factor Rust crate and TypeScript module
+	@cargo clippy --manifest-path contracts/governance/reserve_factor/Cargo.toml --all-targets -- -D warnings
+	@npx tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext contracts/governance/reserve_factor/index.ts fuzz/reserve_factor.ts
+reserve-factor-test: ## Run governance reserve factor Rust and TypeScript tests plus the fuzz harness
+	@cargo test --manifest-path contracts/governance/reserve_factor/Cargo.toml
+	@npx vitest run contracts/governance/reserve_factor/index.test.ts fuzz/reserve_factor.test.ts
+reserve-factor-docs: ## Verify governance reserve factor documentation files exist
+	@test -s contracts/governance/reserve_factor/README.md
+	@test -s docs/reserve.md
+	@echo "Reserve factor docs verified: contracts/governance/reserve_factor/README.md, docs/reserve.md"
