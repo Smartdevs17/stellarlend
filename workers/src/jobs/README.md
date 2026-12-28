@@ -3,6 +3,7 @@
 | Job | Issue | Docs |
 | --- | --- | --- |
 | `gracePeriodScan.ts` | #1758 | below |
+| `poolStatsRefresh.ts` | #1771 | below |
 | `position_NFT.ts` | #1993 | [`ops/runbooks/position_NFT`](../../../ops/runbooks/position_NFT/README.md) — zero-config dev loop: `npm run dev:position-nft` |
 
 # Grace-period scan job (issue #1758)
@@ -29,4 +30,30 @@ the batch. The report exposes `scanned`, `eligible`, `skipped`, `alertsSent`,
 
 ```bash
 node --test workers/src/jobs/__tests__/gracePeriodScan.test.mjs
+```
+
+# Pool stats materialization (issue #1771)
+
+`backend/src/services/poolStats.ts` aggregates every pool into per-asset totals
+(supplied, borrowed, utilization, supply- and borrow-weighted APY) once, and
+`PoolStatsService.get()` serves that snapshot in O(1) instead of aggregating on
+each request. `poolStatsRefresh.ts` recomputes it on every minute boundary.
+
+```ts
+const stats = new PoolStatsService(poolSource, { logger, metrics });
+const refresher = startPoolStatsRefresh(stats, { logger }); // refreshes now, then each minute
+const { stats: snapshot, stale, ageMs } = stats.get();       // hot path, no source call
+// refresher.stop() on shutdown
+```
+
+- Concurrent refreshes share one computation.
+- A failed refresh keeps serving the last good snapshot; `stale` turns true once
+  it is older than `maxAgeMs` (default two minutes), so callers can tell
+  fallback data from fresh data.
+- Malformed and duplicate pools are skipped and counted in `skippedPools`.
+- Metrics: `pool_stats.refresh.success`, `pool_stats.refresh.failure`,
+  `pool_stats.refresh.duration_ms`, `pool_stats.pools`, `pool_stats.read.stale`.
+
+```bash
+cd workers && npx jest src/jobs/__tests__/poolStatsRefresh.test.ts
 ```
