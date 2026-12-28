@@ -241,7 +241,7 @@ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 name = "auto-compound-vault"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -360,7 +360,7 @@ dependencies = [
 name = "bridge"
 version = "0.0.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-common",
  "stellarlend-errors",
 ]
@@ -405,7 +405,7 @@ dependencies = [
 name = "calldata-encoding"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
@@ -471,7 +471,7 @@ dependencies = [
  "num-traits",
  "serde",
  "wasm-bindgen",
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -751,7 +751,7 @@ checksum = "a4ae5f15dda3c708c0ade84bfee31ccab44a3da4f88015ed22f63732abe300c8"
 name = "dca-module"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -777,7 +777,7 @@ checksum = "092966b41edc516079bdf31ec78a2e0588d1d0c08f78b91d8307215928642b2b"
 name = "delegation-registry"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
  "stellarlend-shared-deadline",
 ]
@@ -1042,14 +1042,14 @@ checksum = "5baebc0774151f905a1a2cc41989300b1e6fbb29aff0ceffa1064fdd3088d582"
 name = "flash-loan"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
 name = "flash-loan-liquidation-tests"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "test-utils",
 ]
 
@@ -1330,7 +1330,7 @@ dependencies = [
  "calldata-encoding",
  "flash-loan",
  "shared-events",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-amm",
  "stellarlend-errors",
@@ -1653,7 +1653,7 @@ checksum = "8e04e2fd2b8188ea827b32ef11de88377086d690286ab35747ef7f9bf3ccb590"
 name = "insurance-marketplace"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -1797,7 +1797,7 @@ version = "0.1.0"
 dependencies = [
  "contract-test-utils",
  "lending-types",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "test-utils",
 ]
 
@@ -1806,7 +1806,7 @@ name = "lending-interest"
 version = "0.1.0"
 dependencies = [
  "lending-types",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-math",
  "stellarlend-safe-math",
 ]
@@ -1816,7 +1816,7 @@ name = "lending-risk"
 version = "0.1.0"
 dependencies = [
  "lending-types",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-safe-math",
 ]
 
@@ -1824,7 +1824,7 @@ dependencies = [
 name = "lending-types"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-clock",
 ]
 
@@ -1832,15 +1832,15 @@ dependencies = [
 name = "leveraged-yield"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
 [[package]]
 name = "libc"
-version = "0.2.186"
+version = "0.2.192"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "68ab91017fe16c622486840e4c83c9a37afeff978bd239b5293d61ece587de66"
+checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "libm"
@@ -1858,7 +1858,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 name = "liquidation-strategy"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
@@ -1869,9 +1869,9 @@ checksum = "92daf443525c4cce67b150400bc2316076100ce0b3686209eb8cf3c31612e6f0"
 
 [[package]]
 name = "lock_api"
-version = "0.4.14"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "224399e74b87b5f3557511d98dff8b14089b3dadafcab6bb93eab67d3aace965"
+checksum = "65d91b22da179613dcf4d6ec8349563f52a363f6849e03b00dd0a185ec4a59af"
 dependencies = [
  "scopeguard",
 ]
@@ -1926,9 +1926,9 @@ checksum = "f8ca58f447f06ed17d5fc4043ce1b10dd205e060fb3ce5b979b8ed8e59ff3f79"
 
 [[package]]
 name = "mio"
-version = "1.2.0"
+version = "1.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "50b7e5b27aa02a74bac8c3f23f448f8d87ff11f92d3aac1a6ed369ee08cc56c1"
+checksum = "2cdc282e00476816b4c0672d24e3cbf09caf9fef4916d8910fd9ffcefaebdc0b"
 dependencies = [
  "libc",
  "wasi",
@@ -1991,7 +1991,7 @@ name = "multi-user-simulation"
 version = "0.1.0"
 dependencies = [
  "rand 0.10.5",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "statrs",
  "tokio",
 ]
@@ -2117,7 +2117,7 @@ checksum = "7c87def4c32ab89d880effc9e097653c8da5d6ef28e6b539d313baaacfbafcbe"
 name = "oracle-hub"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-errors",
 ]
@@ -2138,15 +2138,15 @@ dependencies = [
 name = "parameter-store"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-math",
 ]
 
 [[package]]
 name = "parking_lot"
-version = "0.12.5"
+version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "93857453250e3077bd71ff98b6a65ea6621a19bb0f559a85248955ac12c45a1a"
+checksum = "a9cf937ca4e1d0b7578784559063422fc39ae7c5a00f02471f2614d5486fd226"
 dependencies = [
  "lock_api",
  "parking_lot_core",
@@ -2154,15 +2154,14 @@ dependencies = [
 
 [[package]]
 name = "parking_lot_core"
-version = "0.9.12"
+version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1"
+checksum = "9cfff060068cc18aa7815010fcaf80c68c7fb9e85fc7f5c0f9bf142c21d19826"
 dependencies = [
- "cfg-if",
  "libc",
  "redox_syscall",
  "smallvec",
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -2213,14 +2212,14 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 name = "pool-interfaces"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
 name = "position-manager"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -2271,7 +2270,7 @@ dependencies = [
 name = "principal-token"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-errors",
 ]
@@ -2280,7 +2279,7 @@ dependencies = [
 name = "privacy-pool"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stealth-address",
  "stellarlend-errors",
@@ -2510,9 +2509,9 @@ checksum = "60a357793950651c4ed0f3f52338f53b2f809f32d83a07f72909fa13e4c6c1e3"
 
 [[package]]
 name = "redox_syscall"
-version = "0.5.18"
+version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d"
+checksum = "580c875845b41ecb1564ad1ae4703044cef774145e3d7a94dc2b3fa7c97868fd"
 dependencies = [
  "bitflags",
 ]
@@ -2541,7 +2540,7 @@ dependencies = [
 name = "referral-program"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -2643,7 +2642,7 @@ version = "0.1.0"
 dependencies = [
  "lending-risk",
  "lending-types",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
  "stellarlend-safe-math",
 ]
@@ -2848,7 +2847,7 @@ name = "scratch-tests"
 version = "0.0.0"
 dependencies = [
  "hello-world",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
@@ -3025,7 +3024,7 @@ dependencies = [
 name = "shared-events"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
@@ -3033,7 +3032,7 @@ name = "shared-math"
 version = "0.1.0"
 dependencies = [
  "proptest",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -3041,7 +3040,7 @@ dependencies = [
 name = "shared-storage"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
@@ -3105,15 +3104,15 @@ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 
 [[package]]
 name = "smallvec"
-version = "1.15.1"
+version = "1.16.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67b1b7a3b5fe4f1376887184045fcf45c69e92af734b7aaddc05fb777b6fbd03"
+checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 
 [[package]]
 name = "sns-integration"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-common",
  "stellarlend-errors",
  "stellarlend-shared-deadline",
@@ -3316,9 +3315,9 @@ dependencies = [
 
 [[package]]
 name = "soroban-ledger-snapshot"
-version = "30.0.0"
+version = "30.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5367bacca306345a0a2ad2b64f52862ac11f94fd1a51ea889c3f3aec3e9b8d1"
+checksum = "e5b25d7d43a31decb73cbe10ab8710faed60dbcfb859c1ca5c021700a53fc8fa"
 dependencies = [
  "serde",
  "serde_json",
@@ -3330,9 +3329,9 @@ dependencies = [
 
 [[package]]
 name = "soroban-meta"
-version = "30.0.0"
+version = "30.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3cde104af3149c6a19b07c9a2ecba4c3e0747c965e248ffcee838c763fe97c45"
+checksum = "28d6db2c6cc4bf4ba903f4b5ae573062a537bed7d7921ee5bd41a37c4b52644a"
 dependencies = [
  "stellar-xdr 30.0.0",
  "thiserror 1.0.69",
@@ -3360,9 +3359,9 @@ dependencies = [
 
 [[package]]
 name = "soroban-sdk"
-version = "30.0.0"
+version = "30.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "80af0935fffbfbc58a2ea9ff69ad2922fbc7f5253748f5d8b00803837d6c0bc5"
+checksum = "8c35c9cae6129b65e43e80e3780bcb4091583a10f4065d829acd71207ef3c357"
 dependencies = [
  "arbitrary",
  "bytes-lit",
@@ -3378,8 +3377,8 @@ dependencies = [
  "soroban-env-guest 30.0.1",
  "soroban-env-host 30.0.1",
  "soroban-ledger-snapshot",
- "soroban-sdk-macros 30.0.0",
- "soroban-spec 30.0.0",
+ "soroban-sdk-macros 30.1.0",
+ "soroban-spec 30.1.0",
  "stellar-strkey 1.0.0",
  "stellar-xdr 30.0.0",
  "visibility",
@@ -3407,9 +3406,9 @@ dependencies = [
 
 [[package]]
 name = "soroban-sdk-macros"
-version = "30.0.0"
+version = "30.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e9c86878bfeec9644a79a108bb19ea47b78454fba15fc80b9139eb3a2c97da8e"
+checksum = "c91912855b33305726f701aa76a5a01ea50995a69a2e7703827d8b9153451009"
 dependencies = [
  "darling 0.20.11",
  "heck",
@@ -3419,8 +3418,8 @@ dependencies = [
  "quote",
  "sha2",
  "soroban-env-common 30.0.1",
- "soroban-spec 30.0.0",
- "soroban-spec-rust 30.0.0",
+ "soroban-spec 30.1.0",
+ "soroban-spec-rust 30.1.0",
  "stellar-xdr 30.0.0",
  "syn 2.0.117",
 ]
@@ -3440,9 +3439,9 @@ dependencies = [
 
 [[package]]
 name = "soroban-spec"
-version = "30.0.0"
+version = "30.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "41b3a65a9bc1f459a3a3d7fa49b527ebeee4d56b9b3ae810b702afda7db529a1"
+checksum = "5df55fa481f403a3c8dc6b1a80c699aaf5348af2e22518da5d88ffc9cff68e3b"
 dependencies = [
  "base64 0.22.1",
  "stellar-xdr 30.0.0",
@@ -3468,16 +3467,16 @@ dependencies = [
 
 [[package]]
 name = "soroban-spec-rust"
-version = "30.0.0"
+version = "30.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a17cdc378fbcadeb33db717f4704e1a033dc30ce63506ba23980ca2e08347359"
+checksum = "c02c452d59b198fb34dd7eedde99469ee554597ed9cfb181867cc9174f9f7510"
 dependencies = [
  "prettyplease",
  "proc-macro2",
  "quote",
  "sha2",
  "soroban-meta",
- "soroban-spec 30.0.0",
+ "soroban-spec 30.1.0",
  "stellar-xdr 30.0.0",
  "syn 2.0.117",
  "thiserror 1.0.69",
@@ -3485,11 +3484,11 @@ dependencies = [
 
 [[package]]
 name = "soroban-token-sdk"
-version = "30.0.0"
+version = "30.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e2986fc733093967b358c42f2dec244c30eda4ff6eae81e586f3d5aa4f56161f"
+checksum = "c69e79bb296ce970a348afdec9384baae146406c67761f5cc59eb9f28ab4573c"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
@@ -3579,7 +3578,7 @@ dependencies = [
 name = "stealth-address"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-errors",
 ]
@@ -3658,7 +3657,7 @@ dependencies = [
 name = "stellarlend-amm"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-common",
  "stellarlend-errors",
@@ -3673,7 +3672,7 @@ dependencies = [
  "hello-world",
  "serde",
  "serde_json",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-amm",
  "stellarlend-lending",
@@ -3718,7 +3717,7 @@ version = "0.1.0"
 dependencies = [
  "contract-test-utils",
  "shared-events",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
  "test-utils",
 ]
@@ -3727,7 +3726,7 @@ dependencies = [
 name = "stellarlend-compliance"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -3735,7 +3734,7 @@ dependencies = [
 name = "stellarlend-copy-lending"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-common",
 ]
 
@@ -3744,7 +3743,7 @@ name = "stellarlend-core"
 version = "0.1.0"
 dependencies = [
  "shared-events",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -3752,7 +3751,7 @@ dependencies = [
 name = "stellarlend-credit-delegation"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-common",
 ]
 
@@ -3760,7 +3759,7 @@ dependencies = [
 name = "stellarlend-debt-token"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-errors",
 ]
@@ -3769,7 +3768,7 @@ dependencies = [
 name = "stellarlend-dispute-resolution"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-common",
 ]
 
@@ -3777,7 +3776,7 @@ dependencies = [
 name = "stellarlend-dutch-auction"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
 ]
 
@@ -3785,7 +3784,7 @@ dependencies = [
 name = "stellarlend-earnings-reinvest"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -3793,14 +3792,14 @@ dependencies = [
 name = "stellarlend-errors"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
 name = "stellarlend-institutional-wallet"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-common",
  "stellarlend-errors",
@@ -3815,7 +3814,7 @@ dependencies = [
  "proptest",
  "serde_json",
  "shared-events",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-common",
  "stellarlend-errors",
@@ -3829,7 +3828,7 @@ dependencies = [
 name = "stellarlend-margin"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
@@ -3837,14 +3836,14 @@ name = "stellarlend-math"
 version = "0.1.0"
 dependencies = [
  "proptest",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
 name = "stellarlend-migration-hub"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-common",
  "stellarlend-errors",
@@ -3859,21 +3858,21 @@ dependencies = [
  "rand 0.10.5",
  "serde",
  "serde_json",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
 name = "stellarlend-oracle-client"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
 name = "stellarlend-pool-factory"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-common",
 ]
@@ -3882,7 +3881,7 @@ dependencies = [
 name = "stellarlend-pool-migration"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
  "stellarlend-shared-deadline",
 ]
@@ -3891,14 +3890,14 @@ dependencies = [
 name = "stellarlend-rate-limit"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
 name = "stellarlend-reputation"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-common",
  "stellarlend-errors",
 ]
@@ -3908,14 +3907,14 @@ name = "stellarlend-safe-math"
 version = "0.1.0"
 dependencies = [
  "proptest",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
 name = "stellarlend-security"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -3923,14 +3922,14 @@ dependencies = [
 name = "stellarlend-shared-deadline"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
 name = "stellarlend-shared-signatures"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -3938,7 +3937,7 @@ dependencies = [
 name = "stellarlend-stablecoin"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-errors",
 ]
@@ -3948,21 +3947,21 @@ name = "stellarlend-storage"
 version = "0.1.0"
 dependencies = [
  "serde",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
 name = "stellarlend-storage-audit"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
 ]
 
 [[package]]
 name = "stellarlend-storage-layer"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -3970,7 +3969,7 @@ dependencies = [
 name = "stellarlend-swap-router"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -3978,7 +3977,7 @@ dependencies = [
 name = "stellarlend-token"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-errors",
 ]
@@ -3987,7 +3986,7 @@ dependencies = [
 name = "stellarlend-token-adapter"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-errors",
 ]
@@ -3996,7 +3995,7 @@ dependencies = [
 name = "stellarlend-twap-oracle"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -4106,7 +4105,7 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
 ]
 
@@ -4217,9 +4216,9 @@ checksum = "1f3ccbac311fea05f86f61904b462b55fb3df8837a366dfc601a0161d0532f20"
 
 [[package]]
 name = "tokio"
-version = "1.54.2"
+version = "1.55.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f7702d3d4e86c25d85d951165f46c3ca888d603a63ed730268bec62f60d67312"
+checksum = "ecb21a858e7bdbe77dd1bc4a733743458aa1264d26f127ee7de297c57de2af1e"
 dependencies = [
  "bytes",
  "libc",
@@ -4229,7 +4228,7 @@ dependencies = [
  "signal-hook-registry",
  "socket2",
  "tokio-macros",
- "windows-sys 0.61.2",
+ "windows-link 0.101.0",
 ]
 
 [[package]]
@@ -4482,7 +4481,7 @@ checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
 name = "vault-share"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-errors",
 ]
@@ -4704,7 +4703,7 @@ checksum = "b8e83a14d34d0623b51dce9581199302a221863196a1dde71a7663a4c2be9deb"
 dependencies = [
  "windows-implement",
  "windows-interface",
- "windows-link",
+ "windows-link 0.2.1",
  "windows-result",
  "windows-strings",
 ]
@@ -4738,12 +4737,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
 
 [[package]]
+name = "windows-link"
+version = "0.101.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4"
+
+[[package]]
 name = "windows-result"
 version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7781fa89eaf60850ac3d2da7af8e5242a5ea78d1a11c49bf2910bb5a73853eb5"
 dependencies = [
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -4752,7 +4757,7 @@ version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7837d08f69c77cf6b07689544538e017c1bfcf57e34b4c0ff58e6c2cd3b37091"
 dependencies = [
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -4788,7 +4793,7 @@ version = "0.61.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
 dependencies = [
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -4828,7 +4833,7 @@ version = "0.53.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4945f9f551b88e0d65f3db0bc25c33b8acea4d9e41163edf90dcd0b19f9069f3"
 dependencies = [
- "windows-link",
+ "windows-link 0.2.1",
  "windows_aarch64_gnullvm 0.53.1",
  "windows_aarch64_msvc 0.53.1",
  "windows_i686_gnu 0.53.1",
@@ -5026,7 +5031,7 @@ name = "yield-router"
 version = "0.1.0"
 dependencies = [
  "pool-interfaces",
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -5034,7 +5039,7 @@ dependencies = [
 name = "yield-splitter"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "stellarlend-errors",
 ]
 
@@ -5042,7 +5047,7 @@ dependencies = [
 name = "yield-token"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk 30.0.0",
+ "soroban-sdk 30.1.0",
  "soroban-token-sdk",
  "stellarlend-errors",
 ]
